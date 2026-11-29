@@ -181,6 +181,8 @@ Tidak ada template yang sudah jadi. `public/cv/Muhamad-Haidar-Ijlal-CV.pdf` (2 h
 
 | Q56 | (2026-11-29) **Q41 ditunda** sampai pemilik siap deploy; BE-11 tidak menahan penyelesaian lokal. `cv_location` = **"Karawang, West Java"**. **K-1:** teks tautan GitHub di CV = `github.com/muhamadijlal` (tampilan tanpa skema), link ke URL lengkap. **PM-3:** jawaban pemilik masih berbentuk "[Disetujui / Kalibrasi: …]" (belum dipilih) → `public/cv/*.pdf` TIDAK dihapus; FE-8 jalan tanpa langkah itu. `start-agents.bat` ditambahkan ke `.gitignore` portfolio-v2. |
 
+| Q57 | (2026-11-29) Usulan `CLAUDE.md` (TW-3) disetujui semua, dengan syarat: `GET /api/cv?variant=full` tanpa login → 401 (bukan fallback ke varian publik; sudah demikian di BE-10b dan diuji) dan hapus permanen wajib didahului dialog konfirmasi (sudah: semua penghapusan admin lewat `DeleteDialog`). Dikonfirmasi: telepon hanya di Pengaturan CV dan CV lengkap; Q31, Q38, Q45, hapus tanpa undo, reorder tanpa seret, peringatan `db:seed:cv`. Tidak dikonfirmasi eksplisit: alt wajib blok gambar (A17) — tidak dimasukkan ke `CLAUDE.md`. **PM-3 masih berbentuk "[Disetujui / Kalibrasi: ...]" → PDF lama TIDAK dihapus.** |
+
 **Aturan upload** (semua upload gambar): `POST /api/admin/uploads` (multer); tipe dari magic bytes (`file-type`); hanya jpg/png/webp; maks 5 MB; proses ulang ke WebP dengan `sharp` (EXIF dibuang); nama UUID.
 
 **Aturan validasi STRICT** (semua endpoint admin): Zod sumber kebenaran, validasi frontend hanya UX; schema `.strict()`; discriminated union per tipe blok; trim + batas panjang semua teks; slug `^[a-z0-9]+(-[a-z0-9]+)*$`; allowlist bahasa blok code; URL gambar hanya dari server sendiri; batas jumlah blok dan ukuran body; gagal validasi → 422 dengan error per field.

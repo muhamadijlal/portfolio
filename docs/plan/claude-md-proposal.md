@@ -1,6 +1,6 @@
 # Usulan perubahan CLAUDE.md (TW-3)
 
-Status: **USULAN, belum diterapkan.** `CLAUDE.md` tidak diubah. Perubahan pada "Keputusan arsitektur" wajib dikonfirmasi pemilik (aturan "WAJIB tanya"), jadi seluruh dokumen ini menunggu persetujuan.
+Status: **DISETUJUI pemilik dan DITERAPKAN ke `CLAUDE.md` (2026-11-29, Q57)**, dengan dua syarat yang sudah dimasukkan: `?variant=full` tanpa login selalu 401 (tidak jatuh ke varian publik) dan dialog konfirmasi wajib sebelum hapus permanen. (Teks asli usulan di bawah dipertahankan sebagai riwayat.) Perubahan pada "Keputusan arsitektur" wajib dikonfirmasi pemilik (aturan "WAJIB tanya"), jadi seluruh dokumen ini menunggu persetujuan.
 Dasar: `docs/plan/admin-backend.md` rev. 9 (Q1–Q56, bagian "Keputusan otomatis"), kode `src/` saat ini, `../portfolio-api/docs/*`.
 Prinsip: `CLAUDE.md` hanya memuat fakta yang tidak bisa diturunkan dari kode. Daftar komponen/endpoint rinci tidak diulang (lihat `docs/admin-guide.md`, `../portfolio-api/docs/api.md`, `database.md`).
 
