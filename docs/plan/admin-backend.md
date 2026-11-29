@@ -1,6 +1,6 @@
 # Rencana: Backend & Admin Panel Portfolio
 
-Status: **DRAF rev. 7 — BE-0, DB-0, UX-4, DB-1 selesai; ERD disetujui. DB-2: file migration disiapkan, menunggu persetujuan isi SQL sebelum dijalankan ke `portfolio_dev`.**
+Status: **DRAF rev. 8 — BE-0, DB-0, UX-4, DB-1, DB-2 selesai (migration diterapkan ke `portfolio_dev`, terverifikasi: 10 tabel, 7 enum, 16 CHECK, FK cascade/restrict). Berjalan: DB-3a, DB-3b, BE-1, UX-1.**
 Dibuat oleh: project-manager · Diperbarui: 2026-11-29
 Alur kerja: project-manager → database-engineer → backend-developer → uiux-designer → frontend-developer → technical-writer (sesuai `CLAUDE.agents.md`).
 
@@ -173,6 +173,9 @@ Tidak ada template yang sudah jadi. `public/cv/Muhamad-Haidar-Ijlal-CV.pdf` (2 h
 | Q52 | Format tampilan journey berdasarkan `kind`: Education "YYYY – YYYY" + "jurusan · GPA x"; Certification "place · location"; Work seperti mock. Tampilan situs publik harus identik dengan mock. |
 | Q35 | Slug terkunci hanya selama `is_active = true` (default, dikonfirmasi). Tanpa penanda "pernah aktif". |
 | Q44 | Repo `portfolio-api` **privat untuk sekarang**; akan dibuka publik setelah backend selesai dan direview. `.env` dan `seed/cv-data.json` di-gitignore dan tidak pernah di-commit. **Syarat sebelum dibuka publik:** audit riwayat commit (semua branch) untuk secret/telepon yang pernah ter-commit; bila ada, bersihkan riwayat dan rotasi secret. Ditambahkan ke checklist go-live (BE-11). |
+
+| Q53 | **Mode cepat** (2026-11-29): koordinator lanjut sesuai dependensi tanpa menunggu persetujuan, kecuali PM-2, PM-3, penghapusan file/data, perubahan "Keputusan arsitektur", dan pertanyaan WAJIB. Commit per task setelah lolos verifikasi; tidak pernah meng-commit `.env` atau `seed/cv-data.json`. Subagent paralel bila folder berbeda. Pertanyaan non-blocker dikumpulkan dan dilaporkan sekaligus. |
+| Q54 | `location` sertifikasi = "Bekasi" (situs identik dengan mock sesuai Q52; "West Java" tidak ada di CV untuk sertifikasi — koreksi lewat PM-2 bila mau). Bulan pendidikan 01/2018 dan 12/2022. Rollback hanya lewat `down.sql` lokal. (Default koordinator; dapat dikoreksi.) |
 
 **Aturan upload** (semua upload gambar): `POST /api/admin/uploads` (multer); tipe dari magic bytes (`file-type`); hanya jpg/png/webp; maks 5 MB; proses ulang ke WebP dengan `sharp` (EXIF dibuang); nama UUID.
 
@@ -606,3 +609,44 @@ Detail lengkap (17 keputusan) di `../portfolio-api/docs/database.md` bagian 10. 
 4. `.env.example` memakai db `portfolio_dev`. `.env` lokal belum ada.
 5. Konsekuensi CHECK `is_active → published_at`: service mengisi `published_at` pada UPDATE yang sama saat pertama kali mengaktifkan artikel.
 6. Penguncian slug (Q35) dijaga service, bukan DB.
+
+### DB-2 eksekusi (2026-11-29)
+1. Verifikasi mandiri sebelum jalan: 10 tabel, 7 enum, CHECK singleton, `show_in_site OR show_in_cv` (projects & tech_stack), content array, FK CASCADE (refresh_tokens) dan RESTRICT (blog_posts→blog_categories) — lolos.
+2. `.env` lokal dibuat dari `.env.example` dengan `DATABASE_URL` ke `portfolio_dev` tanpa password (koneksi lokal tanpa password); di-gitignore.
+3. `npm run db:migrate` berhasil; `db:status` = up to date. Commit: BE-0, DB-0/DB-1, DB-2 terpisah.
+
+### DB-3b (2026-11-29) — draf `seed/cv-data.json` selesai, menunggu PM-2
+Berkas di-gitignore, bertanda "DRAF — menunggu PM-2"; pertanyaan per bagian ada di kunci `_questions`. Validator: `seed/validate-cv-data.js` (tanpa DB).
+1. Semua baris skill CV = 7 baris khusus-CV (`show_in_site=false`, `logo` null); 15 baris situs `show_in_cv=false` (PDF memakai hierarki, tak ada pemetaan 1:1).
+2. `name` baris khusus-CV skill berawalan "CV Skill: ..."; Backend/Frontend/Tools `cv_row_label` null.
+3. `thesis` disimpan verbatim (awalan "Thesis & Journal:" dan titik ikut) — terbuka (pertanyaan PM-2 no. 5; UX-4 menetapkan template menambah awalan).
+4. `cv_title` tanpa titik/en dash akhir; `cv_sort_order` per bagian/grup tanpa duplikat.
+5. Journey dirujuk lewat `_siteRef` (j1–j5), proyek lewat slug; DB-3c yang memetakan.
+6. Isi: journey 5, proyek situs 14 (7 `show_in_cv`) + 9 khusus-CV, skill CV 7 baris.
+
+### DB-3a (2026-11-29) — selesai, diterapkan ke `portfolio_dev`
+Hasil seed (dua kali jalan, tanpa duplikasi): users 1, site_settings 1, social_links 3, projects 14 (+detail), tech_stack 15, journey 5, principles 4, blog_categories 3, blog_posts 4 (semua draf), uploads 2 (potret WebP UUID). Ringkasan di `../portfolio-api/docs/database.md` bagian 12.
+1. Hash admin: bcryptjs cost 12. Seed hanya menambah baris yang belum ada (kunci alami), tidak menimpa; data bersih = `db:reset` lalu `db:seed`.
+2. Prisma 7 lewat `@prisma/adapter-pg`; import dari `generated/prisma`.
+3. URL potret relatif `/uploads/<uuid>.webp`; basis URL ditentukan BE.
+4. Seed menolak password lemah/placeholder dan ADMIN_EMAIL yang sama dengan email publik; `.env` lokal: admin@localhost.test + password acak (tidak dicetak).
+5. `hero_bio` diambil dari teks hardcoded `HeroSection.jsx`.
+6. Semua proyek di-seed `show_in_cv=false` (CHECK mewajibkan cv_section/cv_title); DB-3c menetapkan 7 proyek CV (p1,p2,p3,p4,p5,p11,p12) sekaligus kolom CV. Kolom CV journey (`location`, `thesis`, `cv_details`) juga di DB-3c.
+7. `[date]` pada blog → `published_at` null, `is_active=false`.
+
+**Perlu keputusan pemilik (terkumpul):**
+- `travoypark` (p7) di-seed `is_active=false` karena tahun "TODO cek" → situs publik 13 proyek, bukan 14, sampai tahun dipastikan. Tampilan publik berbeda dari mock sampai diaktifkan.
+- 4 tulisan blog masih draf (tanggal "[date]", judul "TODO"): blog publik kosong sampai judul/tanggal diberikan atau diaktifkan apa adanya.
+
+### UX-1 (2026-11-29) — `docs/design/admin-panel.md`
+1. Path route bahasa Inggris, label UI bahasa Indonesia; `/admin/*` noindex.
+2. Filter Situs/CV/Keduanya = lensa tampilan (Situs=`show_in_site`, CV=`show_in_cv`, Keduanya=semua, default); baris "Situs + CV" muncul di kedua lensa. Badge: `Situs`, `Situs + CV`, `CV saja`, `Draf`; baris CV saja berkerangka putus-putus.
+3. Reorder hanya di lensa Situs atau CV (urutan terpisah); dinonaktifkan di "Keduanya"; disimpan lewat satu aksi "Simpan urutan"; ada tombol Naik/Turun untuk keyboard.
+4. Hapus selalu permanen dengan dialog konfirmasi (fokus awal Batal, opsi "Nonaktifkan saja"); tanpa soft delete.
+5. Tanpa kontrol "gabungkan proyek"; butir gabungan = baris khusus-CV manual.
+6. Media = dua slot potret saja (tafsir FE-7); gambar lain diunggah di form masing-masing.
+7. Kategori blog satu halaman, tanpa pembuatan inline. Pengaturan situs disimpan per seksi; `phone` dan `cv_*` hanya di Pengaturan CV.
+8. Sesi: refresh senyap; dialog "Sesi berakhir" untuk masuk ulang di tempat; ganti password mengakhiri sesi (Q51).
+9. Tautan unduh CV = navigasi GET. Dashboard tanpa analitik. Draf dipratinjau di admin.
+10. Admin tidak memakai `reveal`/`word-reveal`; transisi mati di reduced-motion.
+Pertanyaan UX-1: telepon hanya di Pengaturan CV; hapus tanpa undo (undo = perubahan skema) — asumsi dipakai, koreksi bila perlu.
