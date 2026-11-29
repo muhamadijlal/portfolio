@@ -62,9 +62,10 @@ export const NAV_GROUPS = [
 export const VIEW_SITE_LINK = { href: "/", label: "Lihat di situs" };
 
 /** Halaman entitas yang belum dikerjakan (placeholder "segera"): path route -> judul. */
-export const PLACEHOLDER_PAGES = [
-  { path: "cv/*", title: "Pengaturan CV" },
-];
+export const PLACEHOLDER_PAGES = [];
+
+/** Batas pengaturan CV (kontrak BE-8; `GET /api/admin/meta` belum mengekspos batas ini). Server tetap sumber kebenaran. */
+export const CV_LIMITS = { summary: 1200, location: 120, language: 40, languagesMax: 10 };
 
 /** Pintasan dashboard (UX-1 3.2). */
 export const SHORTCUTS = [

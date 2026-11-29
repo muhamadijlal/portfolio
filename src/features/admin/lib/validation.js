@@ -13,6 +13,17 @@ export function checkEmail(value, max) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim()) ? null : "Format email tidak valid";
 }
 
+/** Telepon opsional: 7-20 karakter, angka/spasi/+/-/./kurung, minimal 7 digit. Pesan tidak memuat nilainya. */
+export function checkPhone(value) {
+  const v = (value ?? "").trim();
+  if (!v) return null;
+  if (v.length < 7) return "Minimal 7 karakter";
+  if (v.length > 20) return "Maksimal 20 karakter";
+  if (!/^\+?[0-9][0-9 ()\-.]*$/.test(v)) return "Hanya angka, spasi, +, -, ., dan tanda kurung";
+  if (v.replace(/\D/g, "").length < 7) return "Minimal 7 digit";
+  return null;
+}
+
 /** href tautan sosial: key email -> mailto:alamat@email; lainnya http(s) absolut. */
 export function checkSocialHref(key, href, max) {
   const base = checkText(href, { required: true, max });

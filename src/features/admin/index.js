@@ -8,6 +8,7 @@ export { AdminPageHeader } from "./components/AdminPageHeader";
 export { ComingSoon, AdminNotFound } from "./components/AdminMessage";
 export { PLACEHOLDER_PAGES } from "./constants.js";
 export { SiteSettingsForm } from "./components/SiteSettingsForm";
+export { CvSettingsForm } from "./components/CvSettingsForm";
 export { TechStackList } from "./components/TechStackList";
 export { TechStackForm } from "./components/TechStackForm";
 export { JourneyList } from "./components/JourneyList";

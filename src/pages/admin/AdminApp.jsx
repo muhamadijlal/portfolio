@@ -12,6 +12,7 @@ import PrinciplesPage from "./PrinciplesPage";
 import BlogCategoriesPage from "./BlogCategoriesPage";
 import BlogPage from "./BlogPage";
 import BlogPostFormPage from "./BlogPostFormPage";
+import CvPage from "./CvPage";
 import MediaPage from "./MediaPage";
 import ProjectsPage from "./ProjectsPage";
 import ProjectFormPage from "./ProjectFormPage";
@@ -48,6 +49,7 @@ export default function AdminApp() {
             <Route path="projects" element={<ProjectsPage />} />
             <Route path="projects/new" element={<ProjectFormPage />} />
             <Route path="projects/:id" element={<ProjectFormPage />} />
+            <Route path="cv" element={<CvPage />} />
             {PLACEHOLDER_PAGES.map((p) => (
               <Route key={p.path} path={p.path} element={<ComingSoon title={p.title} />} />
             ))}

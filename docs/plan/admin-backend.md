@@ -1,6 +1,6 @@
 # Rencana: Backend & Admin Panel Portfolio
 
-Status: **DRAF rev. 8 — BE-0, DB-0, UX-4, DB-1, DB-2 selesai (migration diterapkan ke `portfolio_dev`, terverifikasi: 10 tabel, 7 enum, 16 CHECK, FK cascade/restrict). Berjalan: DB-3a, DB-3b, BE-1, UX-1.**
+Status: **DRAF rev. 9 — PM-2 disetujui (Q55); DB-3c, FE-9 berjalan. (rev. 8: — BE-0, DB-0, UX-4, DB-1, DB-2 selesai (migration diterapkan ke `portfolio_dev`, terverifikasi: 10 tabel, 7 enum, 16 CHECK, FK cascade/restrict). Berjalan: DB-3a, DB-3b, BE-1, UX-1.**
 Dibuat oleh: project-manager · Diperbarui: 2026-11-29
 Alur kerja: project-manager → database-engineer → backend-developer → uiux-designer → frontend-developer → technical-writer (sesuai `CLAUDE.agents.md`).
 
@@ -176,6 +176,8 @@ Tidak ada template yang sudah jadi. `public/cv/Muhamad-Haidar-Ijlal-CV.pdf` (2 h
 
 | Q53 | **Mode cepat** (2026-11-29): koordinator lanjut sesuai dependensi tanpa menunggu persetujuan, kecuali PM-2, PM-3, penghapusan file/data, perubahan "Keputusan arsitektur", dan pertanyaan WAJIB. Commit per task setelah lolos verifikasi; tidak pernah meng-commit `.env` atau `seed/cv-data.json`. Subagent paralel bila folder berbeda. Pertanyaan non-blocker dikumpulkan dan dilaporkan sekaligus. |
 | Q54 | `location` sertifikasi = "Bekasi" (situs identik dengan mock sesuai Q52; "West Java" tidak ada di CV untuk sertifikasi — koreksi lewat PM-2 bila mau). Bulan pendidikan 01/2018 dan 12/2022. Rollback hanya lewat `down.sql` lokal. (Default koordinator; dapat dikoreksi.) |
+
+| Q55 | **PM-2 disetujui** (2026-11-29, tertulis oleh pemilik: "PM-2: setujui semua, ikuti saran"): `seed/cv-data.json` disetujui sebagaimana adanya; semua pertanyaan di kunci `_questions` dijawab dengan nilai yang sudah ada di berkas (saran = default draf): `cv_location` "Karawang, Jawa Barat"; kalimat "over 3 years" tetap; telepon, email, GitHub tetap; judul CV berbeda dari judul situs dibiarkan (`cv_title` terpisah); butir gabungan tetap digabung; butir Earlier tetap apa adanya (tanpa dipecah/diterjemahkan); p13 dan p14 tidak masuk CV; 11 skill tambahan hanya di CV; urutan CV mengikuti PDF; lokasi kerja "Indonesia" tetap; nama sistem internal (SMT/ATT/AGS-KTS) tetap. **Dua penyesuaian oleh koordinator agar konsisten dengan keputusan pemilik yang lebih dulu:** (a) lokasi sertifikasi = "Bekasi" (bukan "Bekasi, West Java") agar situs identik dengan mock (Q52/Q54); (b) `thesis` disimpan judul saja, awalan "Thesis & Journal:" ditambah template (UX-4). Judul sertifikasi: sesuai jawaban pemilik sebelumnya ("satu versi untuk situs dan CV… ikuti versi PDF lama") = "Junior Web Developer Training and Certification" untuk situs dan CV — **selisih yang disengaja dari mock, dicatat untuk DB-4/FE-1**. `place` tetap "BPPTIK Kominfo" (ejaan situs). |
 
 **Aturan upload** (semua upload gambar): `POST /api/admin/uploads` (multer); tipe dari magic bytes (`file-type`); hanya jpg/png/webp; maks 5 MB; proses ulang ke WebP dengan `sharp` (EXIF dibuang); nama UUID.
 
@@ -783,3 +785,8 @@ Keputusan otomatis:
 5. Belum diuji di browser dengan login/API nyata; hook dan efek hanya lolos build/fetch tiruan.
 
 ### FE-5 — lihat bagian FE-5 yang ditulis agent; ringkas: `ProjectCardPreview` meniru markup `ProjectCard` (komponen publik tak diubah); pratinjau pasangan sm/lg (Could) belum.
+
+### FE-9 (2026-11-29) — selesai, build sukses (chunk `AdminApp` 182,26 kB gzip 48,62; chunk utama 438,85 kB)
+1. `/admin/cv`: satu form, satu Simpan, satu PATCH berisi field yang berubah (`cvSummary`, `cvLocation`, `cvLanguages` berurutan ≤10, `phone`); teks kosong → `null`; telepon hanya di halaman ini, tanpa nilai hardcode; 422 per field (`cvLanguages.0` ke item).
+2. `GET /api/admin/meta` tidak mengekspos batas CV → batas BE-8 (1200/120/40/10) disalin ke `CV_LIMITS` di frontend. Opsi: BE menambah batas CV ke meta (satu sumber).
+3. Slot "Unduh CV" hanya teks sampai FE-10; checklist "Kelengkapan CV" (UX-2 10.2) belum dikerjakan (dilakukan bersama FE-10).
