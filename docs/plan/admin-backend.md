@@ -790,3 +790,11 @@ Keputusan otomatis:
 1. `/admin/cv`: satu form, satu Simpan, satu PATCH berisi field yang berubah (`cvSummary`, `cvLocation`, `cvLanguages` berurutan ≤10, `phone`); teks kosong → `null`; telepon hanya di halaman ini, tanpa nilai hardcode; 422 per field (`cvLanguages.0` ke item).
 2. `GET /api/admin/meta` tidak mengekspos batas CV → batas BE-8 (1200/120/40/10) disalin ke `CV_LIMITS` di frontend. Opsi: BE menambah batas CV ke meta (satu sumber).
 3. Slot "Unduh CV" hanya teks sampai FE-10; checklist "Kelengkapan CV" (UX-2 10.2) belum dikerjakan (dilakukan bersama FE-10).
+
+### DB-3c + DB-4 (2026-11-29) — selesai, commit di portfolio-api; `npm run db:seed:cv`, `npm run verify:parity` (459 pemeriksaan, 0 selisih tak terduga); detail di `docs/database.md` bagian 13–14
+1. Seed CV menolak berkas yang `_meta.status` belum berawalan `DISETUJUI`; satu transaksi; idempotent (baris DB-3a di-update via `(kind,start_date)` / `slug`; baris khusus-CV dicari via `show_in_site=false` + `title`/`name`). Hasil: 16 butir proyek CV (JMTO 7, PERSONAL 4, EARLIER 5), 16 bullet journey, skill BACKEND 1/FRONTEND 1/DATABASE 4/TOOLS 1; `projects` 23 baris, `tech_stack` 22; 16 CHECK lulus; tanpa tabel baru.
+2. Proyek `show_in_cv=false` hanya mematikan flag (kolom CV lain dibiarkan); `cv_description` kosong → null; baris khusus-CV `is_active=true`, `sort_order=0`; titik akhir thesis dipertahankan (hanya awalan dibuang). **Menjalankan ulang seed CV menimpa edit admin atas kolom CV** — jangan dijalankan setelah go-live.
+3. Selisih situs vs mock (terdaftar, diharapkan): `id` string DB; p7 travoypark tak tampil (draf); `/api/blog` = `[]` (4 draf); `image`/`gallery`/`coverImage` tambahan; j3 judul "Junior Web Developer Training and Certification" (PM-2); j5 "2018 – 2022" (Q47); potret → `/uploads/<uuid>.webp`; `CV_URL`/`MARQUEE` tidak di API. Kategori blog publik kosong sampai ada tulisan aktif.
+4. Pemeriksaan kebocoran lulus (telepon/kolom CV tak ada di respons publik). Validator `seed/validate-cv-data.js` kini menerima status `DRAF` atau `DISETUJUI`.
+5. Terbuka untuk PM-3: titik akhir thesis; `cv_location` "Karawang, Jawa Barat" vs "West Java" pada entri.
+**Syarat hapus `src/data/*` (FE-8): DB-4 sudah lulus** — masih butuh FE-1 dan PM-3.
