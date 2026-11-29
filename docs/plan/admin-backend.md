@@ -852,3 +852,6 @@ Diuji dengan Puppeteer pada `/`, `/projects`, `/projects/rams`, `/projects/travo
 ### K-1 + cv_location (2026-11-29, Q56) — selesai, 205 tes lulus
 1. `header.github.label` diturunkan dari href social link `github` (buang `https://` dan slash akhir; regex sederhana, tanpa library), `url` = href lengkap (hanya https); href di DB = `https://github.com/muhamadijlal` → label `github.com/muhamadijlal`. Path/query pada href ikut tampil di label (tak ada kasus sekarang). Link lengkap baru dicek di data (`url`), belum di anotasi PDF.
 2. `site_settings.cv_location` = "Karawang, West Java" (DB lokal dan `seed/cv-data.json`; catatan `_questions` lama di berkas seed dibiarkan). Teks PDF publik terverifikasi via ekstraksi teks (bukan visual).
+
+### TW-3 (2026-11-29) — dokumen ditulis; `CLAUDE.md` BELUM diubah (menunggu persetujuan pemilik)
+`docs/admin-guide.md` (panduan admin) dan `docs/plan/claude-md-proposal.md` (usulan perubahan `CLAUDE.md`, penanda [A] akurasi/status, [B] sinkron dengan keputusan pemilik di plan, [C] baru/belum dikonfirmasi; tabel ringkasan 12 perubahan). Yang belum pernah dikonfirmasi [C]: mitigasi CSRF (Q38), aturan CV `is_active`+`show_in_cv` (Q31), `GET /api/cv?variant=full` (Q45), hapus permanen tanpa undo dan reorder tanpa seret (UX-1), peringatan jangan menjalankan ulang `db:seed:cv` setelah go-live, alt wajib blok gambar (A17).
