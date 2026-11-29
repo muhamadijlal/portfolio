@@ -4,11 +4,11 @@ import { ImageFrame } from "@/components/common/ImageFrame";
 import { ArrowUpRightIcon } from "@/components/common/Icons";
 import { formatDate } from "@/lib/formatDate";
 
-/** @param {{ post: import("@/data/blogPosts").BlogPost }} props */
+/** @param {{ post: import("@/services/blogService").BlogPost }} props */
 export function PostCard({ post }) {
   return (
     <Link to={toPost(post.slug)} className="group flex flex-col gap-4">
-      <ImageFrame src={`/images/blog/${post.slug}.jpg`} tone={post.tone} className="aspect-[4/3] w-full rounded-sm" />
+      <ImageFrame src={post.coverImage} tone={post.tone} className="aspect-[4/3] w-full rounded-sm" />
       <span className="flex items-center justify-between text-xs text-muted">
         <span>{post.category} · {post.readingMinutes} min read</span>
         <span className="font-mono">{formatDate(post.publishedAt)}</span>

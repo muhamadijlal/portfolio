@@ -3,6 +3,8 @@ import { ROUTES } from "@/constants/routes";
 import { Container } from "@/components/layout/Container";
 import { Button } from "@/components/common/Button";
 import { ImageFrame } from "@/components/common/ImageFrame";
+import { BackLink } from "@/components/common/BackLink";
+import { ErrorState } from "@/components/common/DataState";
 import { SectionLabel } from "@/components/common/SectionLabel";
 import { ArrowRightIcon } from "@/components/common/Icons";
 import { PostCard, PostContent, PostHeader, ReadingProgress, usePost } from "@/features/blog";
@@ -10,8 +12,16 @@ import NotFoundPage from "@/pages/NotFoundPage";
 
 export default function BlogDetailPage() {
   const { slug } = useParams();
-  const { post, related, isLoading } = usePost(slug);
+  const { post, related, isLoading, error, reload } = usePost(slug);
 
+  if (error) {
+    return (
+      <Container as="main" className="flex min-h-screen flex-col items-start gap-8 pt-32">
+        <BackLink to={ROUTES.BLOG}>All posts</BackLink>
+        <ErrorState onRetry={reload} message="Couldn't load this post. Try again." />
+      </Container>
+    );
+  }
   if (isLoading) return <main className="min-h-screen" />;
   if (!post) return <NotFoundPage />;
 
@@ -22,7 +32,7 @@ export default function BlogDetailPage() {
 
       <Container>
         <div className="mx-auto max-w-[1100px] animate-fade-up [animation-delay:.55s]">
-          <ImageFrame src={`/images/blog/${post.slug}.jpg`} alt={post.title} tone={post.tone} label={`${post.slug}.jpg`} zoomOnHover={false} className="aspect-[16/9] w-full rounded-sm" />
+          <ImageFrame src={post.coverImage} alt={post.title} tone={post.tone} label={`${post.slug}.jpg`} zoomOnHover={false} className="aspect-[16/9] w-full rounded-sm" />
         </div>
       </Container>
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { MAIN_NAV, SPY_SECTIONS } from "@/constants/navigation";
 import { ROUTES } from "@/constants/routes";
-import { SITE } from "@/constants/site";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
 import { useScrolled } from "@/hooks/useScrolled";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import { Button } from "@/components/common/Button";
@@ -11,6 +11,7 @@ import { CloseIcon, MenuIcon } from "@/components/common/Icons";
 import { cn } from "@/lib/utils";
 
 export function Navbar() {
+  const { settings } = useSiteSettings();
   const isScrolled = useScrolled();
   const [isOpen, setIsOpen] = useState(false);
   const location = useLocation();
@@ -35,8 +36,8 @@ export function Navbar() {
     >
       <div className="mx-auto flex h-16 max-w-[1440px] animate-fade items-center justify-between px-5 md:px-10">
         <Link to={ROUTES.HOME} className="text-lg font-semibold tracking-[-0.03em]">
-          {SITE.BRAND}
-          <sup className="text-[10px]">®</sup>
+          {settings?.BRAND}
+          {settings && <sup className="text-[10px]">®</sup>}
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-7 text-[13px] md:flex">
@@ -57,10 +58,12 @@ export function Navbar() {
 
         <div className="flex items-center gap-2">
           <ThemeToggle className="hidden md:flex" />
-          <Button href={`mailto:${SITE.EMAIL}`} className="px-4 py-2 text-[13px]">
-            Contact
-            <span className="size-1.5 animate-pulse-dot rounded-full bg-live" />
-          </Button>
+          {settings?.EMAIL && (
+            <Button href={`mailto:${settings.EMAIL}`} className="px-4 py-2 text-[13px]">
+              Contact
+              <span className="size-1.5 animate-pulse-dot rounded-full bg-live" />
+            </Button>
+          )}
           <button
             type="button"
             onClick={() => setIsOpen((open) => !open)}

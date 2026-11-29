@@ -52,7 +52,7 @@ const BLOCKS = {
 };
 
 /**
- * Render isi artikel dari daftar blok. Tujuh tipe: p, h2, h3, list, code, quote, image (lihat src/data/blogContent.js).
+ * Render isi artikel dari daftar blok. Tujuh tipe: p, h2, h3, list, code, quote, image (kontrak: docs/api.md 4.2 di portfolio-api).
  * Isi blok selalu dirender sebagai teks React (tanpa dangerouslySetInnerHTML). Tipe tak dikenal dilewati secara
  * konsisten (server menolak tipe di luar daftar ini); di mode dev diberi peringatan agar tidak hilang diam-diam.
  */

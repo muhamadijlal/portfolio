@@ -6,14 +6,14 @@ import { cn } from "@/lib/utils";
 
 /**
  * Kartu proyek: gambar + nama, kategori, tahun.
- * @param {{ project: import("@/data/projects").Project, aspect?: string, className?: string }} props
+ * @param {{ project: import("@/services/projectService").Project, aspect?: string, className?: string }} props
  */
 export function ProjectCard({ project, aspect = "aspect-[4/3]", className }) {
   return (
     <Link to={toProject(project.slug)} className={cn("group flex flex-col gap-3", className)}>
       <div className="reveal-image relative">
         <ImageFrame
-          src={`/images/projects/${project.slug}.jpg`}
+          src={project.image}
           alt={project.title}
           tone={project.tone}
           label={`${project.slug}.jpg`}

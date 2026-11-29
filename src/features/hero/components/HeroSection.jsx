@@ -1,9 +1,20 @@
-import { SITE } from "@/constants/site";
+import { useSiteSettings } from "@/hooks/useSiteSettings";
+import { ErrorState } from "@/components/common/DataState";
 import { ImageFrame } from "@/components/common/ImageFrame";
 import { SOCIAL_ICONS } from "@/components/common/Icons";
 
 export function HeroSection() {
+  const { settings, isLoading, error, reload } = useSiteSettings();
   const year = new Date().getFullYear();
+
+  // Hero bergantung penuh pada pengaturan situs: tanpa data cadangan, tampilkan error (atau ruang kosong saat memuat).
+  if (!settings) {
+    return (
+      <section className="mx-auto grid min-h-[100svh] max-w-[1440px] place-items-center px-5 md:px-10">
+        {error && !isLoading && <ErrorState onRetry={reload} message="Couldn't load the site. Try again." />}
+      </section>
+    );
+  }
 
   return (
     <section className="relative mx-auto flex min-h-[100svh] max-w-[1440px] flex-col px-5 pt-24 pb-10 md:px-10 md:pt-28">
@@ -14,13 +25,13 @@ export function HeroSection() {
       <div className="pointer-events-none absolute inset-x-0 top-16 bottom-24 mx-auto w-full max-w-[520px] px-5 md:top-12 md:bottom-16 md:w-[38vw] md:px-0">
         <div className="relative h-full w-full animate-hero-photo fade-edges">
           {[
-            { src: SITE.PORTRAIT_LIGHT, label: "portrait-light.jpg", visibility: "opacity-100 dark:opacity-0" },
-            { src: SITE.PORTRAIT, label: "portrait.jpg", visibility: "opacity-0 dark:opacity-100" },
+            { src: settings.PORTRAIT_LIGHT, label: "portrait-light.jpg", visibility: "opacity-100 dark:opacity-0" },
+            { src: settings.PORTRAIT, label: "portrait.jpg", visibility: "opacity-0 dark:opacity-100" },
           ].map((photo) => (
             <ImageFrame
-              key={photo.src}
+              key={photo.label}
               src={photo.src}
-              alt={`Portrait of ${SITE.FULL_NAME}`}
+              alt={`Portrait of ${settings.FULL_NAME}`}
               tone="mono"
               label={photo.label}
               zoomOnHover={false}
@@ -34,14 +45,14 @@ export function HeroSection() {
       {/* Baris atas: peran (kiri) & media sosial (kanan) */}
       <div className="relative z-10 flex items-start justify-between gap-6">
         <ul className="flex animate-fade-up flex-col gap-0.5 text-[13px] leading-5 text-soft [animation-delay:.6s]">
-          {SITE.ROLES.map((role) => (
+          {settings.ROLES.map((role) => (
             <li key={role}>{role}</li>
           ))}
         </ul>
         <div className="flex animate-fade-up flex-col items-end gap-2 [animation-delay:.7s]">
           <span className="text-[13px] text-soft">Social media</span>
           <div className="flex gap-1.5">
-            {SITE.SOCIALS.map((social) => {
+            {settings.SOCIALS.map((social) => {
               const Icon = SOCIAL_ICONS[social.id];
               return (
                 <a
@@ -67,15 +78,16 @@ export function HeroSection() {
       <div className="relative z-10 mt-auto flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
         <h1 className="overflow-hidden pb-[0.04em] text-[clamp(84px,17vw,260px)] leading-[0.82] font-semibold tracking-[-0.07em]">
           <span className="inline-block animate-rise pr-[0.12em] [animation-delay:.4s]">
-            {SITE.BRAND}
+            {settings.BRAND}
             <sup className="align-[0.9em] text-[0.32em]">®</sup>
           </span>
-          <span className="sr-only">— {SITE.FULL_NAME}, {SITE.ROLE}</span>
+          <span className="sr-only">— {settings.FULL_NAME}, {settings.ROLE}</span>
         </h1>
-        <p className="max-w-[300px] animate-fade-up text-[13px] leading-5 text-soft [animation-delay:.9s] md:pb-6 md:text-right">
-          I'm Haidar, a fullstack web developer helping teams build web apps that are fast, clean, and easy to
-          maintain.
-        </p>
+        {settings.heroBio && (
+          <p className="max-w-[300px] animate-fade-up text-[13px] leading-5 text-soft [animation-delay:.9s] md:pb-6 md:text-right">
+            {settings.heroBio}
+          </p>
+        )}
       </div>
     </section>
   );
