@@ -1,6 +1,6 @@
 # Rencana: Backend & Admin Panel Portfolio
 
-Status: **DRAF rev. 4 — BELUM siap untuk DB-1. Blocker tersisa: Q22, Q24, Q26, Q27, Q34, Q42 (skema), Q40 (BE-0), Q33 (BE-4b/FE-6).**
+Status: **DRAF rev. 7 — BE-0, DB-0, UX-4, DB-1 selesai; ERD disetujui. DB-2: file migration disiapkan, menunggu persetujuan isi SQL sebelum dijalankan ke `portfolio_dev`.**
 Dibuat oleh: project-manager · Diperbarui: 2026-11-29
 Alur kerja: project-manager → database-engineer → backend-developer → uiux-designer → frontend-developer → technical-writer (sesuai `CLAUDE.agents.md`).
 
@@ -11,7 +11,10 @@ Legenda prioritas: **Must** = wajib agar fitur selesai · **Should** = penting, 
 - **rev. 1** — scan konten hardcoded, task awal.
 - **rev. 2** — CV di-generate dari database, bukan file statis.
 - **rev. 3** — keputusan Q1–Q20 dimasukkan: backend di `../portfolio-api` (Express/Prisma/PostgreSQL), auth satu admin, aturan upload & validasi strict, `is_active`, deploy/backup; prioritas MoSCoW.
-- **rev. 4** — jawaban Q21, Q23, Q25, Q28, Q30: tidak ada template CV; dibuat ulang sebagai HTML/CSS di `portfolio-api/templates/cv/` dari PDF lama (referensi desain), render Puppeteer di server. Satu sumber karier (`show_in_cv`, `cv_details`). Dua varian CV (publik tanpa telepon / lengkap lewat admin). Seed CV digerbang persetujuan pemilik.
+- **rev. 4** — jawaban Q21, Q23, Q25, Q28, Q30: tidak ada template CV; dibuat ulang sebagai HTML/CSS di `portfolio-api/templates/cv/` dari PDF lama (referensi desain), render Puppeteer di server. Satu sumber karier (`show_in_cv`, `cv_details`). Dua varian CV. Seed CV digerbang persetujuan pemilik.
+- **rev. 5** — jawaban Q22, Q24, Q26, Q27, Q33, Q34, Q40, Q42 dan prinsip **tanpa tabel CV terpisah**: data CV memakai tabel yang sudah ada (`journey`, `projects`, `tech_stack`, pengaturan situs) + `show_in_cv` + kolom khusus CV. Tipe blok artikel memakai nama mock. Periode presisi bulan. Repo `../portfolio-api` sudah ada (masih kosong); dokumen skema dan API di sana. Tabel/task CV terpisah (`skill_groups`, `cv_project_entries`, `languages`) dihapus dari rencana. Pertanyaan baru: Q46, Q47.
+- **rev. 6** — jawaban Q46 (opsi A), Q47 (pendidikan tahun saja), keseragaman teks situs/CV, data pribadi CV publik. BE-0 dan DB-0 selesai.
+- **rev. 7** — ERD DB-1 disetujui; Q35, Q44, Q50–Q52.
 
 ## 1. Tujuan
 
@@ -30,18 +33,20 @@ Prinsip arsitektur yang tetap berlaku (`CLAUDE.md`):
 
 | # | Sumber | Isi sekarang | Dipakai oleh | Catatan untuk skema |
 |---|---|---|---|---|
-| A | `src/data/projects.js` | 14 proyek: `id, slug, title, category, type, year, summary, stack[], isFeatured, tone, size` | `projectService` → `SelectedWork`, `ProjectsPage`, `ProjectCard`, `NextProject` | `slug` unik; `type` enum tetap (webapp/dashboard/integration/personal); `tone` ∈ crimson/cobalt/sage/coral/sand/slate/**mono** (mono dipakai proyek "portfolio" tapi tidak ada di typedef); `size` ∈ sm/lg; `year` string; 6 proyek featured (p1–p6). **Urutan menentukan layout "Selected Work" & "proyek berikutnya"** → `sort_order`. + `is_active`; "next project" dihitung hanya dari yang aktif. `stack[]` teks bebas. |
+| A | `src/data/projects.js` | 14 proyek: `id, slug, title, category, type, year, summary, stack[], isFeatured, tone, size` | `projectService` → `SelectedWork`, `ProjectsPage`, `ProjectCard`, `NextProject` | `slug` unik; `type` enum tetap (webapp/dashboard/integration/personal); `tone` ∈ crimson/cobalt/sage/coral/sand/slate/**mono** (mono dipakai proyek "portfolio" tapi tidak ada di typedef); `size` ∈ sm/lg; `year` string; 6 proyek featured (p1–p6). **Urutan menentukan layout "Selected Work" & "proyek berikutnya"** → `sort_order`. + `is_active`; "next project" dihitung hanya dari yang aktif. `stack[]` teks bebas. + `show_in_cv` dan kolom khusus CV (Q26, detail → Q46). |
 | B | `src/data/projectDetails.js` | Satu entri per slug untuk **semua 14 proyek**: `role, overview, challenge, solution, highlights[]`; `links[]` hanya di typedef | `getProjectBySlug`, `ProjectHeader`, `ProjectStory` | Digabung ke proyek saat dibaca; satu/dua tabel = keputusan database-engineer (daftar tidak perlu membawa teks panjang). |
 | C | `projects.js` → `projectTypes` | 5 filter | `FilterChips` | Enum tetap (Q8); "All" hanya konsep UI. |
 | D | `src/data/blogPosts.js` | 4 tulisan: `id, slug, title, excerpt, category, publishedAt, readingMinutes, tone` | `blogService` → `BlogPreview`, `BlogPage`, `PostCard`, `PostHeader` | `category_id` → tabel kategori (S); `published_at` otomatis saat pertama aktif; `is_active`; `cover_image` opsional (fallback gradient `tone`); `reading_minutes` dihitung otomatis. `publishedAt: "[date]"` dan judul TODO → di-seed `is_active=false` (Q19). `lib/formatDate.js` mengonsumsi tanggal ini. |
-| E | `src/data/blogContent.js` | Array blok per slug: `p`, `h2`, `list{items[]}`, `code{lang,code}`, `quote` | `getPostBySlug` → `PostContent` | JSONB `content` dengan tipe: paragraph, heading (level 2–3), code (language+content), image (upload+caption+alt), quote, list. ⚠ Nama tipe berbeda dari mock → Q33. |
+| E | `src/data/blogContent.js` | Array blok per slug, `type` ∈ `p {text}`, `h2 {text}`, `list {items[]}`, `code {lang, code}`, `quote {text}`; `p`/`list` mendukung `` `kode inline` `` | `getPostBySlug` → `PostContent` | JSONB `content`. **Nama tipe sama dengan mock (Q33)**; ditambah dua tipe baru: `h3 {text}` dan `image {src, alt, caption}`. Seed tidak perlu transform. Renderer `PostContent` perlu mendukung `h3` dan `image` (FE-6). |
 | F | `src/data/content.js` → `about` | `text` dengan penanda `**tebal**` | `getAbout` → `AboutSection` | Dipisah dari bio hero (Q4). Penanda `**…**` tetap didukung. |
-| G | `content.js` → `techStack` | 15 item `name, logo` | `getTechStack` → `StackGrid` | `logo` = kunci `TECH_LOGOS` (admin meng-import langsung; logo baru lewat kode — Q9). + `is_active`. Daftar datar; skill CV terpisah (Q22). |
-| H | `content.js` → `journey` | 5 entri: `id, kind (Work/Certification/Education), period, title, place, isCurrent` | `getJourney` → `Journey` | **Satu sumber** untuk situs dan CV (Q21). `period` → `start_date`, `end_date` (null = Present) (Q7). + `show_in_cv`, `cv_details` (opsional). + `is_active`. Presisi tampilan (tahun vs bulan) → Q34. Kolom khas education/lokasi → Q42. |
+| G | `content.js` → `techStack` | 15 item `name, logo` | `getTechStack` → `StackGrid` | `logo` = kunci `TECH_LOGOS` (admin meng-import langsung; logo baru lewat kode — Q9). + `is_active`. + `show_in_cv` dan kolom khusus CV untuk skill CV (Q22, detail → Q46). |
+| H | `content.js` → `journey` | 5 entri: `id, kind (Work/Certification/Education), period, title, place, isCurrent` | `getJourney` → `Journey` | **Satu sumber** untuk situs dan CV (Q21). `period` → `start_date`, `end_date` (null = Present; `isCurrent` diturunkan darinya) (Q7), **presisi bulan** (Q34). + `show_in_cv`, `cv_details` (bullet saja). + kolom terstruktur `location`, `gpa`, `thesis` (Q42). + `is_active`. Catatan: judul situs "Informatics Engineering · GPA 3.70" menyatukan jurusan dan IPK → pemetaan kolom → teks situs ditentukan DB-1. Entri pendidikan di mock hanya bertahun ("2018 — 2022") → bulan dibutuhkan (Q47). |
 | I | `content.js` → `principles` | 4 item `id ("01"…), title, body` | `getPrinciples` → `HowIWork` | `id` diturunkan dari urutan. + `is_active`. |
-| J | `src/constants/site.js` → `SITE` | `BRAND, FULL_NAME, ROLE, ROLES[3], LOCATION, EMAIL, CV_URL, PORTRAIT, PORTRAIT_LIGHT, SOCIALS[3], MARQUEE[5]` | Navbar, Footer, HeroSection, LetsTalk, AboutSection, HomePage — **6 file** | Dibaca langsung dari constants → service baru (mis. `getSiteSettings`). **`CV_URL` dihapus.** `MARQUEE` **tetap di kode** (Q4). Bio hero jadi field sendiri. Kontak (termasuk telepon — admin-only) dikelola admin. |
+| J | `src/constants/site.js` → `SITE` | `BRAND, FULL_NAME, ROLE, ROLES[3], LOCATION, EMAIL, CV_URL, PORTRAIT, PORTRAIT_LIGHT, SOCIALS[3], MARQUEE[5]` | Navbar, Footer, HeroSection, LetsTalk, AboutSection, HomePage — **6 file** | Dibaca langsung dari constants → service baru (mis. `getSiteSettings`). **`CV_URL` dihapus.** `MARQUEE` **tetap di kode** (Q4). Bio hero jadi field sendiri. Pengaturan situs juga memuat field khusus CV: `phone` (admin-only), `cv_summary`, `cv_location`, `cv_languages` (Q24, Q27). |
 | S | — (baru) | Kategori blog | `PostHeader`, `BlogPage` | Tabel terkelola dengan menu admin (Q8). Contoh awal dari mock: Backend, Frontend, DevOps. |
 | T | — (baru) | `users` (satu baris, kolom `role` enum satu nilai `ADMIN`), `refresh_tokens` (hash, revoke) | Auth | Akun dibuat seeder dari `.env` (Q2, Q3). Tanpa CRUD user. |
+
+Tidak ada entitas CV terpisah: semua data CV hidup di baris A, G, H, J di atas.
 
 ### 2.2 Teks hardcoded di dalam komponen
 
@@ -71,9 +76,15 @@ Prinsip arsitektur yang tetap berlaku (`CLAUDE.md`):
 1. Service `async` tetapi tidak pernah gagal; `useAsyncData` **tidak punya state error** dan komponen seperti `AboutSection` `return null` saat data kosong. Karena tidak ada fallback (Q17), frontend perlu state error/kosong yang jelas — FE-1.
 2. `getProjectBySlug` menghitung "proyek berikutnya" dari urutan array (berputar), `getPostBySlug` mengambil "related" dari array → dipindah ke API/service dan hanya memperhitungkan konten aktif.
 3. Layout "Selected Work" berpasangan sm-lg / lg-sm → **urutan + `size` saling terkait**.
-4. `package.json` hanya frontend; repo `../portfolio-api` **belum ada** (BE-0).
+4. `package.json` hanya frontend. Repo `../portfolio-api` **sudah ada tetapi kosong** (hanya `git init`); `docs/` di dalamnya belum ada (BE-0, DB-1).
 5. Seeder membaca `src/data/*` yang kemudian dihapus → snapshot data harus disalin ke `portfolio-api` sebelum penghapusan (Q39).
 6. Tautan unduh ke `api.domain.com` adalah navigasi GET tingkat atas, sehingga cookie SameSite=Lax tetap terkirim; varian CV lengkap bisa dipanggil lewat tautan biasa tanpa `fetch` lintas-origin.
+7. **Selisih data CV vs tabel yang ada** (hasil pembacaan PDF lama dan mock; dasar Q46):
+   - Skill CV yang tidak ada di 15 tech stack: CodeIgniter, Prisma, Sequelize, Java, REST API, WebSocket, JavaScript, Bootstrap, HTML5, CSS, MariaDB; ditambah tiga baris Database berbentuk kalimat (Design, Querying, Integration) dan label "RDBMS".
+   - Butir proyek CV yang menggabungkan beberapa proyek situs: "Travoy Park & TMII Dashboard" (p7+p8) dan "Face Recognition Dashboard, Monitoring Apps, Kartu Dinas" (p9+p10+p6).
+   - Butir CV tanpa padanan proyek situs: GetContact CLI, "Others", dan 5 butir "Earlier projects". Sebaliknya p13 (Node.js Starter Pack) dan p14 (portfolio) tidak ada di CV.
+   - Urutan CV tidak sama dengan urutan layout situs (mis. "Selected Work" memakai pasangan sm/lg).
+8. Teks CV dan situs berbeda untuk entri yang sama (mis. sertifikasi: "Junior Web Developer Certification" vs "Junior Web Developer Training and Certification"; tempat: "BPPTIK Kominfo · Bekasi" vs "BPPTIK KOMINFO | Bekasi, West Java"). DB-0 mendaftarnya; keputusan teks mana yang dipakai untuk CV tidak diambil PM.
 
 ### 2.6 CV
 
@@ -87,7 +98,7 @@ Tidak ada template yang sudah jadi. `public/cv/Muhamad-Haidar-Ijlal-CV.pdf` (2 h
 | Header | Nama (huruf kapital), lokasi, nomor telepon, email, tautan GitHub |
 | About Me | Satu paragraf polos |
 | Education | Periode, jurusan + institusi, IPK, judul skripsi/jurnal |
-| Experience | Jabatan, perusahaan, lokasi/negara, periode (MM/YYYY – MM/YYYY|Present), 3–6 bullet |
+| Experience | Jabatan, perusahaan, lokasi/negara, periode (MM/YYYY – MM/YYYY\|Present), 3–6 bullet |
 | Project Experience (JMTO) | Butir: nama proyek (tebal) + deskripsi. Beberapa butir menggabungkan beberapa proyek |
 | Personal Project | Butir serupa: Tudos, libsui, GetContact CLI, Others |
 | Earlier projects | Sub-judul + 5 butir pendek (tidak ada di `projects.js`) |
@@ -97,18 +108,17 @@ Tidak ada template yang sudah jadi. `public/cv/Muhamad-Haidar-Ijlal-CV.pdf` (2 h
 
 (Nomor telepon sengaja tidak dicantumkan di dokumen ini.)
 
-#### c. Pencocokan dengan model
+#### c. Pencocokan dengan model (prinsip: tabel yang ada + `show_in_cv` + kolom khusus CV, tanpa tabel CV terpisah)
 
-| Kebutuhan CV | Model | Status |
+| Kebutuhan CV | Tempat penyimpanan | Status |
 |---|---|---|
-| Nama, email, GitHub | `SITE` (J) | Dipakai ulang |
-| Nomor telepon | field kontak (K) | **Hanya** keluar lewat endpoint admin dan CV varian lengkap (Q23) |
-| Lokasi CV, ringkasan CV | L | Field terpisah dari `about.text`/`LOCATION`? → **Q24** |
-| Education, Experience, Certification | **Dilebur ke journey (H)** — `kind` + `show_in_cv` + `cv_details` | Putus (Q21). Kolom IPK/skripsi/lokasi → **Q42**. Presisi periode → **Q34** |
-| Bullet khusus CV | `cv_details` (JSONB array string, opsional) | Putus |
-| Project Experience / Personal / Earlier | P `cv_project_entries` | **Q26** |
-| Skill berkelompok + sub-baris | Q `skill_groups` + `skill_lines` | **Q22** |
-| Languages | R | Tingkat kemahiran? → **Q27** |
+| Nama, email, GitHub | Pengaturan situs (J) | Dipakai ulang |
+| Nomor telepon | Pengaturan situs, `phone` | **Hanya** keluar lewat endpoint admin dan CV varian lengkap (Q23) |
+| Lokasi CV, ringkasan CV | Pengaturan situs: `cv_location`, `cv_summary` — terpisah dari `LOCATION` dan `about.text` | Putus (Q24) |
+| Languages | Pengaturan situs: `cv_languages` (daftar nama bahasa, urutan = urutan daftar; tanpa tingkat kemahiran) | Putus (Q27) |
+| Education, Experience, Certification | `journey` + `show_in_cv` + `cv_details` (bullet) + `location`, `gpa`, `thesis` | Putus (Q21, Q42); periode presisi bulan (Q34); bulan pendidikan → Q47 |
+| Project Experience / Personal Project / Earlier projects | `projects` + `show_in_cv` + kolom khusus CV | Prinsip putus (Q26); **penanganan baris khusus-CV dan butir gabungan → Q46** |
+| Skill berkelompok + baris berlabel | `tech_stack` + `show_in_cv` + kolom khusus CV | Prinsip putus (Q22); **penanganan skill di luar tech stack → Q46** |
 
 #### d. Aturan varian
 - Satu endpoint, dua varian: **publik** (tanpa telepon) dan **lengkap** (dengan telepon; hanya untuk admin yang login). Mekanisme usulan: `GET /api/cv` dan `GET /api/cv?variant=full` (401 tanpa login) → konfirmasi **Q45**.
@@ -125,8 +135,8 @@ Tidak ada template yang sudah jadi. `public/cv/Muhamad-Haidar-Ijlal-CV.pdf` (2 h
 | Q3 | JWT access 15 menit + refresh 7 hari di cookie httpOnly (secure di production); refresh ter-hash di DB; tanpa 2FA; `domain.com` + `api.domain.com`, SameSite=Lax; CORS hanya `FRONTEND_URL` dengan credentials; rate limit login. |
 | Q4 | Masuk admin: projects, journey/experience, skills/tech stack, about, kontak, blog, data CV. Tetap di kode: `SITE.MARQUEE`, gambar dekoratif. Bio hero dan `about.text` dipisah. |
 | Q5 | File di disk server (`portfolio-api/uploads`), di-serve statis; file lama dimigrasikan seeder; CV tidak disimpan sebagai file. |
-| Q6 | Artikel = blok JSON di JSONB `content`; editor blok (tambah/hapus/urut); tipe: paragraph, heading 2–3, code (language+content), image (upload+caption+alt), quote, list; syntax highlighting di halaman publik (shiki atau prism-react-renderer); isi code selalu teks. *(nama tipe vs mock → Q33)* |
-| Q7 | `start_date` + `end_date` (null = Present); format tampilan di frontend, harus identik ("04/2024 — Present"). *(presisi → Q34)* |
+| Q6 | Artikel = blok JSON di JSONB `content`; editor blok (tambah/hapus/urut); tipe: paragraf, heading 2–3, code (bahasa + isi), image (upload + caption + alt), quote, list; syntax highlighting di halaman publik (shiki atau prism-react-renderer); isi code selalu teks. **Nama tipe: lihat Q33.** |
+| Q7 | `start_date` + `end_date` (null = Present); format tampilan di frontend, harus identik ("04/2024 — Present"). **Presisi: lihat Q34.** |
 | Q8 | Tipe proyek enum tetap; kategori blog tabel terkelola. |
 | Q9 | Admin memilih dari kunci `TECH_LOGOS` (import langsung); logo baru lewat kode. |
 | Q10 | Gambar dekoratif kontak tetap di kode. |
@@ -141,10 +151,28 @@ Tidak ada template yang sudah jadi. `public/cv/Muhamad-Haidar-Ijlal-CV.pdf` (2 h
 | Q19 | Placeholder di-seed `is_active=false`. |
 | Q20 | Tanpa tenggat; backup `pg_dump` harian ke luar server + monitor uptime (task deploy). |
 | Q21 | Satu sumber karier (journey/experience) + `show_in_cv` (boolean) + `cv_details` (opsional). |
+| Q22 | **Prinsip CV (pengguna): pakai tabel yang sudah ada + `show_in_cv` dan field khusus CV, tanpa tabel CV terpisah.** Skill CV: `tech_stack` + `show_in_cv` + kolom khusus CV. Saran PM semula (tabel `skill_groups` + baris) **digantikan** prinsip ini. Penanganan skill yang tidak ada di tech stack → Q46. |
 | Q23 | Dua varian dari endpoint yang sama: publik tanpa telepon; lengkap hanya dari admin (login). |
+| Q24 | Ringkasan CV dan lokasi CV = field sendiri (`cv_summary`, `cv_location`) di pengaturan situs, terpisah dari `about.text` dan `LOCATION`. |
 | Q25 | PDF, A4, teks bisa diseleksi (ATS-friendly), nama `Muhamad-Haidar-Ijlal-CV.pdf`. |
+| Q26 | Prinsip CV berlaku: butir proyek CV memakai tabel `projects` + `show_in_cv` + kolom khusus CV, **bukan** daftar terpisah. Butir gabungan dan butir tanpa padanan → Q46. |
+| Q27 | Languages = nama bahasa saja, disimpan sebagai `cv_languages` di pengaturan situs (bukan tabel). |
 | Q28 | PDF lama ditranskripsikan ke `seed/cv-data.json` (draf); pemilik memeriksa; seed CV dijalankan setelah disetujui. |
 | Q30 | Tidak ada template; dibuat ulang di `portfolio-api/templates/cv/` mirip PDF lama; render Puppeteer di server; tombol frontend → endpoint API; PDF lama tidak dihapus sampai template dan data disetujui. |
+| Q33 | Tipe blok artikel memakai **nama yang sama dengan mock**: `p`, `h2`, `list {items}`, `code {lang, code}`, `quote {text}`; tambahan `h3 {text}` dan `image {src, alt, caption}`. Seeder tanpa transform; renderer `PostContent` ditambah `h3` dan `image`. |
+| Q34 | Periode presisi **bulan** untuk semua entri; `start_date`/`end_date` bertipe tanggal (disimpan tanggal 1 bulan itu); tanpa kolom `date_precision`; tampilan seragam "MM/YYYY — MM/YYYY" atau "— Present". |
+| Q40 | Repo `../portfolio-api` sudah dibuat dan direktori sudah ditambahkan ke sesi agent. Dokumen skema: `../portfolio-api/docs/database.md`; dokumentasi API: `../portfolio-api/docs/api.md`. Dokumen rencana dan desain tetap di `portfolio-v2/docs`. |
+| Q42 | Kolom terstruktur `location`, `gpa`, `thesis` di `journey`; `cv_details` khusus bullet pencapaian. |
+| Q46 | **Opsi A**: baris khusus-CV di tabel yang sama. `show_in_site` (default true) + `cv_sort_order` di `tech_stack` dan `projects`; butir gabungan = satu baris khusus-CV (`show_in_site=false`) dan proyek asalnya `show_in_cv=false`; `tech_stack.logo` nullable; endpoint publik memfilter `show_in_site`; admin punya filter Situs / CV / Keduanya. |
+| Q47 | Pendidikan tampil **tahun saja** di situs dan CV ("2018 – 2022"). Kolom tetap tanggal: bulan asli bila diketahui, bila tidak Januari (mulai) / Desember (selesai) — bulan tidak tampil. Pengecualian FE-1 menjadi: periode pendidikan memakai en dash "2018 – 2022". |
+| Q48 | Satu versi teks untuk situs dan CV: "Informatics Engineering", "Universitas Buana Perjuangan Karawang", "Karawang, West Java"; judul sertifikasi mengikuti versi PDF lama (pemilik belum memberi teks dari sertifikat; bisa dikoreksi di PM-2). |
+| Q49 | CV publik menampilkan email, kota/provinsi, dan GitHub seperti PDF lama, tanpa alamat lengkap. Telepon hanya di varian admin (Q23). |
+
+| Q50 | ERD & skema DB-1 **disetujui** (2026-11-29). Jangan pernah `prisma db push`; selalu `prisma migrate`, CHECK/singleton sebagai SQL manual di migration. |
+| Q51 | BE-1/BE-2: saat ganti password, hapus/cabut semua refresh token milik user. |
+| Q52 | Format tampilan journey berdasarkan `kind`: Education "YYYY – YYYY" + "jurusan · GPA x"; Certification "place · location"; Work seperti mock. Tampilan situs publik harus identik dengan mock. |
+| Q35 | Slug terkunci hanya selama `is_active = true` (default, dikonfirmasi). Tanpa penanda "pernah aktif". |
+| Q44 | Repo `portfolio-api` **privat untuk sekarang**; akan dibuka publik setelah backend selesai dan direview. `.env` dan `seed/cv-data.json` di-gitignore dan tidak pernah di-commit. **Syarat sebelum dibuka publik:** audit riwayat commit (semua branch) untuk secret/telepon yang pernah ter-commit; bila ada, bersihkan riwayat dan rotasi secret. Ditambahkan ke checklist go-live (BE-11). |
 
 **Aturan upload** (semua upload gambar): `POST /api/admin/uploads` (multer); tipe dari magic bytes (`file-type`); hanya jpg/png/webp; maks 5 MB; proses ulang ke WebP dengan `sharp` (EXIF dibuang); nama UUID.
 
@@ -153,11 +181,13 @@ Tidak ada template yang sudah jadi. `public/cv/Muhamad-Haidar-Ijlal-CV.pdf` (2 h
 ### Asumsi yang masih berlaku (belum dikonfirmasi)
 
 - A8. Satu template, satu bahasa, dua varian privasi (menurut Q13 dan Q23; Q29 dianggap terjawab).
-- A10. Endpoint publik hanya mengembalikan `is_active = true`; slug nonaktif → 404.
+- A10. Endpoint publik hanya mengembalikan `is_active = true`; slug nonaktif → 404. (Filter tambahan untuk baris khusus-CV bergantung Q46.)
 - A11. Kategori blog yang masih dipakai tidak bisa dihapus (ditolak 409).
 - A13. CV memuat entri `is_active=true` dan `show_in_cv=true` untuk kedua varian dan pratinjau admin (default Q31).
 - A14. CV di-generate saat diminta; cache dibatalkan saat data berubah (default Q32).
 - A15. Teks UI statis (judul section, label tombol) tetap di kode.
+- A16. Kontrak data CV (DB-0) ditulis sebagai bagian di `../portfolio-api/docs/database.md`, bukan berkas terpisah (Q40 hanya menyebut dua dokumen).
+- A17. Blok `image`: `src` wajib dari server sendiri, `alt` wajib (aksesibilitas), `caption` opsional. Usulan PM — belum dikonfirmasi; dicatat di `api.md` oleh BE-4b.
 
 ## 4. Daftar task
 
@@ -165,9 +195,9 @@ Konvensi: `DB-*` database-engineer, `BE-*` backend-developer, `UX-*` uiux-design
 
 ### Fase 0 — Keputusan & gerbang persetujuan
 
-**PM-0 · Jawab blocker tersisa (pengguna) — Must**
+**PM-0 · Jawab blocker skema (pengguna) — Must**
 - Butuh: —
-- Selesai bila: Q22, Q24, Q26, Q27, Q34, Q42 (skema), Q40 (BE-0), dan Q33 (BE-4b/FE-6) terjawab; plan diperbarui ke status "Disetujui untuk DB-1".
+- Selesai bila: Q46 terjawab; plan diperbarui ke status "Disetujui untuk DB-1". (Q47 menahan DB-3a, bukan PM-0.)
 
 **PM-2 · Pemilik memeriksa & menyetujui `seed/cv-data.json` (pengguna) — Must**
 - Butuh: DB-3b
@@ -180,18 +210,19 @@ Konvensi: `DB-*` database-engineer, `BE-*` backend-developer, `UX-*` uiux-design
 ### Fase 1 — Database (database-engineer)
 
 **DB-0 · Kontrak data CV dari PDF referensi — Must**
-- Butuh: PM-0
-- Pekerjaan: definisikan objek data yang dikonsumsi template: bagian, field wajib/opsional, urutan, format tanggal, perbedaan varian publik/lengkap. Hasil → `docs/db/cv-data-contract.md` (lokasi dokumen: Q40).
-- Selesai bila: setiap bagian dan baris pada PDF referensi punya sumber kolom/tabel; field yang tidak ada di model terdaftar; kontrak dapat dipakai BE-9 dan BE-10a tanpa menebak.
+- Butuh: — (dapat dimulai sekarang; tidak menunggu Q46)
+- Pekerjaan: definisikan objek data yang dikonsumsi template: bagian, field wajib/opsional, urutan, format tanggal (MM/YYYY), perbedaan varian publik/lengkap. Petakan **setiap bagian dan baris PDF** ke kolom pada tabel yang ada (`journey`, `projects`, `tech_stack`, pengaturan situs) sesuai 2.6c. Daftar **selisih** (butir/skill tanpa baris, butir gabungan, perbedaan teks situs vs CV — 2.5 butir 7–8) sebagai masukan untuk Q46. Hasil → bagian "Kontrak data CV" di `../portfolio-api/docs/database.md` (A16).
+- Selesai bila: setiap bagian dan baris pada PDF referensi punya sumber kolom/tabel atau tercantum di daftar selisih; tidak ada tabel CV terpisah di usulan; kontrak dapat dipakai BE-9 dan BE-10a tanpa menebak (bagian yang bergantung Q46 ditandai).
 
 **DB-1 · Skema Prisma & ERD — Must**
 - Butuh: PM-0, DB-0, BE-0
-- Pekerjaan: petakan entitas A–J, S, T dan data CV (K, L, P, Q, R) ke model Prisma: enum `Role{ADMIN}`, `users`, `refresh_tokens` (hash, revoke), `blog_categories`, `is_active` di semua konten, `published_at` blog, `start_date`/`end_date`, JSONB `content`, `cover_image` nullable, journey `show_in_cv` + `cv_details`; telepon disimpan di tempat yang tidak diekspos endpoint publik. Constraint (unik `slug`, enum), index (`slug`, `sort_order`, `is_featured`, `is_active`, `published_at`). Tulis alasan keputusan singkat.
+- Pekerjaan: petakan entitas A–J, S, T ke model Prisma: enum `Role{ADMIN}`, `users`, `refresh_tokens` (hash, revoke), `blog_categories`, `is_active` di semua konten, `published_at` blog, JSONB `content`, `cover_image` nullable. `journey`: `start_date`/`end_date` bertipe tanggal presisi bulan (tanpa `date_precision`), `location`, `gpa`, `thesis`, `show_in_cv`, `cv_details` (bullet). `projects` dan `tech_stack`: `show_in_cv` + kolom khusus CV sesuai jawaban Q46. Pengaturan situs: `phone` (tidak diekspos endpoint publik), `cv_summary`, `cv_location`, `cv_languages`. Constraint (unik `slug`, enum), index (`slug`, `sort_order`, `is_featured`, `is_active`, `published_at`). Tulis alasan keputusan singkat. Hasil → `../portfolio-api/docs/database.md`.
 - Selesai bila:
   - Setiap field di 2.1 dan 2.6c punya kolom atau alasan tertulis mengapa tidak.
-  - `sort_order` ada untuk proyek, tech stack, journey, principles, skill, butir proyek CV, languages.
-  - Keputusan Q22, Q24, Q26, Q27, Q34, Q42 tercatat.
-  - Skema dapat menghasilkan persis bentuk return `projectService`, `blogService`, `contentService` dan objek data CV dari DB-0 (tabel pemetaan field → kolom).
+  - `sort_order` ada untuk proyek, tech stack, journey, principles (plus urutan khusus CV bila Q46 memutuskan demikian).
+  - Keputusan Q22, Q24, Q26, Q27, Q34, Q42, Q46 tercatat.
+  - **Tidak ada tabel CV terpisah** (tanpa `skill_groups`, `cv_project_entries`, `languages`).
+  - Skema dapat menghasilkan persis bentuk return `projectService`, `blogService`, `contentService` (tabel pemetaan field → kolom; `period` dan `isCurrent` diturunkan dari `start_date`/`end_date`; judul pendidikan situs dari jurusan + `gpa`) dan objek data CV dari DB-0.
   - Tidak ada tabel/kolom untuk CRUD user, register, atau role selain `ADMIN`.
 
 **DB-2 · Migration (`prisma migrate`) — Must**
@@ -199,27 +230,27 @@ Konvensi: `DB-*` database-engineer, `BE-*` backend-developer, `UX-*` uiux-design
 - Selesai bila: migrasi berjalan bersih di database **lokal/sementara** dan dapat dibatalkan (reset/migrasi balik) tanpa menyentuh DB nyata tanpa persetujuan; constraint & index sesuai DB-1; tidak ada rahasia di file migrasi.
 
 **DB-3a · Seed non-CV — Must**
-- Butuh: DB-2
-- Pekerjaan: seed idempotent dari snapshot `src/data/*` dan `src/constants/site.js` (disalin ke `portfolio-api`, Q39); admin dibuat dari `.env`; migrasi gambar lama lewat pipeline `sharp` (WebP, UUID); placeholder (`publishedAt "[date]"`, judul TODO, tahun "TODO cek") di-seed `is_active=false`.
-- Selesai bila: setelah seed ada 14 proyek + 14 detailnya, 4 tulisan + blok kontennya, 15 tech stack, 4 principles, pengaturan situs, 3 social links, kategori blog, 1 user admin; menjalankan seed dua kali tidak menggandakan data; tidak ada kredensial di kode atau log.
+- Butuh: DB-2, Q47
+- Pekerjaan: seed idempotent dari snapshot `src/data/*` dan `src/constants/site.js` (disalin ke `portfolio-api`, Q39); admin dibuat dari `.env`; migrasi gambar lama lewat pipeline `sharp` (WebP, UUID); blok artikel disalin apa adanya (nama tipe sama, Q33); periode journey diisi bulan (entri pendidikan sesuai jawaban Q47); placeholder (`publishedAt "[date]"`, judul TODO, tahun "TODO cek") di-seed `is_active=false`.
+- Selesai bila: setelah seed ada 14 proyek + 14 detailnya, 4 tulisan + blok kontennya, 15 tech stack, 5 journey, 4 principles, pengaturan situs, 3 social links, kategori blog, 1 user admin; menjalankan seed dua kali tidak menggandakan data; tidak ada kredensial di kode atau log.
 
 **DB-3b · Transkripsi PDF lama → `seed/cv-data.json` (draf) — Must**
 - Butuh: DB-0, DB-1
-- Selesai bila: setiap bagian dan bullet PDF tercatat; berkas diberi penanda "DRAF — menunggu PM-2"; **tidak dijalankan ke database**; nomor telepon tidak ditulis ke dokumen/log selain berkas seed itu sendiri (penanganan berkas: Q44).
+- Selesai bila: setiap bagian dan bullet PDF tercatat dalam bentuk sesuai kolom DB-1 (journey: `cv_details`, `location`, `gpa`, `thesis`; proyek/skill: kolom khusus CV; pengaturan situs: `cv_summary`, `cv_location`, `cv_languages`); berkas diberi penanda "DRAF — menunggu PM-2"; **tidak dijalankan ke database**; nomor telepon tidak ditulis ke dokumen/log selain berkas seed itu sendiri (penanganan berkas: Q44).
 
 **DB-3c · Jalankan seed CV — Must**
 - Butuh: DB-2, PM-2
-- Selesai bila: data CV masuk ke tabel journey (`show_in_cv`, `cv_details`) dan tabel CV lain sesuai berkas yang **disetujui**; idempotent.
+- Selesai bila: data CV masuk ke kolom CV pada `journey`, `projects`, `tech_stack`, dan pengaturan situs sesuai berkas yang **disetujui**; idempotent; tidak ada tabel CV baru.
 
 **DB-4 · Verifikasi kesetaraan data — Must**
 - Butuh: DB-3a, DB-3c
-- Selesai bila: data DB (diserialisasi ke bentuk service) sama dengan mock untuk semua entitas situs, dan data CV sama dengan `cv-data.json` yang disetujui (jumlah bagian, butir, bullet); selisih terdaftar eksplisit. Syarat sebelum `src/data/*` dihapus.
+- Selesai bila: data DB (diserialisasi ke bentuk service) sama dengan mock untuk semua entitas situs, dan data CV sama dengan `cv-data.json` yang disetujui (jumlah bagian, butir, bullet); selisih terdaftar eksplisit — **selisih yang sudah diketahui: `period` entri pendidikan berubah dari "2018 — 2022" ke format bulan (Q34/Q47)**. Syarat sebelum `src/data/*` dihapus.
 
 ### Fase 2 — Backend (backend-developer, repo `../portfolio-api`)
 
-**BE-0 · Buat repo `../portfolio-api` — Must**
-- Butuh: Q40 (akses direktori)
-- Selesai bila: struktur route/controller/service/akses-data, `prisma init`, `.env.example`, `.gitignore` (termasuk `.env`, `uploads/`), skrip dev/start; berjalan lokal.
+**BE-0 · Lengkapi repo `../portfolio-api` — Must**
+- Butuh: — (dapat dimulai sekarang; repo sudah ada, hanya `git init`)
+- Selesai bila: struktur route/controller/service/akses-data, `prisma init`, `.env.example`, `.gitignore` (termasuk `.env`, `uploads/`), folder `docs/`, skrip dev/start; berjalan lokal.
 
 **BE-1 · Konfigurasi runtime — Must**
 - Butuh: BE-0, DB-1
@@ -236,16 +267,16 @@ Konvensi: `DB-*` database-engineer, `BE-*` backend-developer, `UX-*` uiux-design
 **BE-3 · Endpoint publik (read-only) — Must**
 - Butuh: BE-1, DB-3a
 - Cakupan: daftar & detail proyek (+ "next"), tipe proyek, daftar/terbaru/detail blog (+ "related", kategori), about, tech stack, journey, principles, site settings (+ socials; tanpa telepon).
-- Selesai bila: tiap endpoint mengembalikan JSON **berbentuk sama** dengan return service terkait (diuji terhadap fixture dari mock); hanya `is_active=true`; slug nonaktif/tak dikenal → 404 standar; urutan mengikuti `sort_order`/tanggal; **tidak ada nomor telepon di respons manapun**.
+- Selesai bila: tiap endpoint mengembalikan JSON yang, setelah dipetakan oleh service frontend, **berbentuk sama** dengan return service saat ini (diuji terhadap fixture dari mock); khusus journey, API mengirim `start_date`/`end_date` dan `period`/`isCurrent` disusun di service frontend (Q7); hanya `is_active=true` (dan filter baris khusus-CV sesuai Q46); slug nonaktif/tak dikenal → 404 standar; urutan mengikuti `sort_order`/tanggal; blok artikel dikirim dengan nama tipe mock (Q33); **tidak ada nomor telepon di respons manapun**, dan field khusus CV tidak bocor ke respons publik kecuali memang dipakai situs.
 
 **BE-4 · Admin CRUD konten situs — Must**
 - Butuh: BE-2, BE-3
-- Cakupan: projects (+detail), blog posts, tech stack, journey (+ `show_in_cv`, `cv_details`), principles, about, bio hero, kontak/site settings, social links.
-- Selesai bila: create/read/update/delete per entitas; semua schema Zod `.strict()` (field tak dikenal ditolak), trim + batas panjang, slug sesuai regex, `logo` ∈ kunci yang diizinkan, URL hanya dari server sendiri; gagal validasi → 422 error per field; slug dapat diubah hanya selama `is_active=false` (Q35); `published_at` terisi otomatis saat pertama diaktifkan; `reading_minutes` dihitung otomatis (Q36); tes kasus valid & tidak valid.
+- Cakupan: projects (+detail, +`show_in_cv` dan kolom khusus CV), blog posts, tech stack (+`show_in_cv` dan kolom khusus CV), journey (+ `show_in_cv`, `cv_details`, `location`, `gpa`, `thesis`), principles, about, bio hero, kontak/site settings, social links.
+- Selesai bila: create/read/update/delete per entitas; semua schema Zod `.strict()` (field tak dikenal ditolak), trim + batas panjang, slug sesuai regex, `logo` ∈ kunci yang diizinkan, URL hanya dari server sendiri; periode divalidasi (`end_date` ≥ `start_date`, bulan valid); gagal validasi → 422 error per field; slug dapat diubah hanya selama `is_active=false` (Q35); `published_at` terisi otomatis saat pertama diaktifkan; `reading_minutes` dihitung otomatis (Q36); tes kasus valid & tidak valid.
 
 **BE-4b · Schema blok artikel — Must**
-- Butuh: BE-4, Q33
-- Selesai bila: discriminated union untuk paragraph, heading (level 2–3), code (language dari allowlist — Q37), image (URL hanya dari server sendiri, caption, alt), quote, list; batas jumlah blok dan panjang tiap blok; isi `code` tidak pernah dirender/diproses sebagai HTML; blok tak dikenal ditolak 422; tes tiap tipe.
+- Butuh: BE-4
+- Selesai bila: discriminated union pada `type` untuk `p {text}`, `h2 {text}`, `h3 {text}`, `list {items[]}`, `code {lang, code}`, `quote {text}`, `image {src, alt, caption}` (nama sama dengan mock, Q33); `lang` dari allowlist (Q37); `image.src` hanya dari server sendiri (aturan alt/caption: A17); batas jumlah blok dan panjang tiap blok; isi `code` tidak pernah dirender/diproses sebagai HTML; blok/tipe tak dikenal ditolak 422; konten mock lolos validasi tanpa transform; tes tiap tipe.
 
 **BE-4c · CRUD kategori blog — Must**
 - Butuh: BE-4
@@ -253,20 +284,20 @@ Konvensi: `DB-*` database-engineer, `BE-*` backend-developer, `UX-*` uiux-design
 
 **BE-5 · Reorder & aktif/nonaktif — Must**
 - Butuh: BE-4, BE-8
-- Selesai bila: endpoint urut-ulang (batch, atomik) untuk proyek, tech stack, journey, principles, skill, butir proyek CV, languages; toggle `is_active` dan `isFeatured`; perubahan langsung tercermin di endpoint publik dan CV.
+- Selesai bila: endpoint urut-ulang (batch, atomik) untuk proyek, tech stack, journey, principles (dan urutan khusus CV bila Q46 memutuskan demikian); toggle `is_active`, `isFeatured`, dan `show_in_cv`; perubahan langsung tercermin di endpoint publik dan CV.
 
 **BE-6 · Upload gambar — Must**
 - Butuh: BE-2
 - Selesai bila: `POST /api/admin/uploads` (multer) menolak selain jpg/png/webp (cek magic bytes, bukan ekstensi/MIME klien) dan file > 5 MB; hasil WebP tanpa EXIF dengan nama UUID; disimpan di `uploads/` dan di-serve statis; berkas yang bukan gambar valid ditolak dengan 422/415 standar; tes untuk file palsu (ekstensi `.jpg` berisi non-gambar), file besar, dan sukses.
 
-**BE-8 · CRUD data CV — Must**
+**BE-8 · Pengaturan CV (field di pengaturan situs) — Must**
 - Butuh: BE-2, DB-2
-- Cakupan: ringkasan/lokasi CV (Q24), skill group & baris (Q22), butir proyek CV (Q26), languages (Q27), telepon (admin-only).
-- Selesai bila: CRUD per entitas dengan validasi strict; reorder; telepon hanya dikembalikan ke admin terautentikasi; tes.
+- Cakupan: `cv_summary`, `cv_location`, `cv_languages`, `phone` (admin-only). Kolom CV pada journey/projects/tech stack ditangani BE-4. **Tidak ada endpoint CRUD untuk entitas CV terpisah.**
+- Selesai bila: baca/ubah per field dengan validasi strict (422 per field; `cv_languages` = daftar nama berurutan dengan batas jumlah dan panjang); telepon hanya dikembalikan ke admin terautentikasi; tes.
 
 **BE-9 · Penyusun data CV — Must**
 - Butuh: BE-8, DB-0, DB-3c
-- Selesai bila: menghasilkan objek data sesuai kontrak DB-0; filter `is_active` dan `show_in_cv`; urutan sesuai `sort_order`; format tanggal "MM/YYYY – Present" (atau sesuai Q34); varian publik **tanpa telepon** (diuji di objek data); bila field wajib kosong → error jelas, bukan CV rusak; tes snapshot terhadap data seed.
+- Selesai bila: menghasilkan objek data sesuai kontrak DB-0 dari `journey`, `projects`, `tech_stack`, dan pengaturan situs; filter `is_active` dan `show_in_cv`; urutan sesuai `sort_order` (atau urutan khusus CV, Q46); format tanggal "MM/YYYY – Present" (Q34); varian publik **tanpa telepon** (diuji di objek data); bila field wajib kosong → error jelas, bukan CV rusak; tes snapshot terhadap data seed.
 
 **BE-10a · Template HTML/CSS CV — Must**
 - Butuh: UX-4, DB-0, Q43
@@ -289,11 +320,11 @@ Konvensi: `DB-*` database-engineer, `BE-*` backend-developer, `UX-*` uiux-design
 
 **BE-7 · Kontrak API & tes — Must**
 - Butuh: BE-3, BE-4, BE-4b, BE-4c, BE-5, BE-6, BE-8, BE-9, BE-10b
-- Selesai bila: kontrak (path, metode, payload, respons, kode error, contoh) terdokumentasi untuk **setiap** endpoint termasuk upload dan CV (lokasi dokumen: Q40); tes otomatis lulus; tidak ada perubahan kode frontend `src/`.
+- Selesai bila: kontrak (path, metode, payload, respons, kode error, contoh) terdokumentasi di `../portfolio-api/docs/api.md` untuk **setiap** endpoint termasuk upload dan CV; tes otomatis lulus; tidak ada perubahan kode frontend `src/`.
 
 **BE-11 · Deploy, backup, monitoring — Must untuk go-live**
 - Butuh: BE-1, BE-10b (pemilik task: Q41)
-- Selesai bila: aplikasi berjalan di VPS dengan HTTPS (`domain.com` + `api.domain.com`); dependensi Chromium dan font untuk Puppeteer terpasang dan CV diuji **di VPS**; `pg_dump` harian ke lokasi di luar server (tujuan: Q41) dengan retensi; restore diuji sekali; monitor uptime aktif dengan notifikasi; rahasia hanya di env server.
+- Selesai bila: **sebelum repo `portfolio-api` dibuka publik, riwayat commit diaudit untuk secret dan nomor telepon (Q44)**; aplikasi berjalan di VPS dengan HTTPS (`domain.com` + `api.domain.com`); dependensi Chromium dan font untuk Puppeteer terpasang dan CV diuji **di VPS**; `pg_dump` harian ke lokasi di luar server (tujuan: Q41) dengan retensi; restore diuji sekali; monitor uptime aktif dengan notifikasi; rahasia hanya di env server.
 
 **BE-12 · Form kontak + inbox — Could**
 - Butuh: BE-2
@@ -303,11 +334,11 @@ Konvensi: `DB-*` database-engineer, `BE-*` backend-developer, `UX-*` uiux-design
 
 **UX-1 · Flow & arsitektur informasi admin — Must** → `docs/design/admin-panel.md`
 - Butuh: PM-0
-- Selesai bila: peta halaman (login, dashboard, ganti password, tiap entitas situs, kategori blog, data CV, pengaturan situs, media); alur utama (login → edit → simpan → lihat di situs; tambah proyek; tulis artikel dan aktifkan; ubah urutan; edit data CV → generate CV); sesi kedaluwarsa & konfirmasi hapus ditentukan; **tanpa halaman Users**.
+- Selesai bila: peta halaman (login, dashboard, ganti password, tiap entitas situs, kategori blog, pengaturan CV, pengaturan situs, media); alur utama (login → edit → simpan → lihat di situs; tambah proyek; tulis artikel dan aktifkan; ubah urutan; edit data CV → generate CV); sesi kedaluwarsa & konfirmasi hapus ditentukan; **tanpa halaman Users**; ditentukan cara admin membedakan baris khusus-CV dari konten situs sesuai Q46.
 
 **UX-2 · Layout & komponen form — Must**
 - Butuh: UX-1
-- Selesai bila: layout desktop & mobile; daftar dengan reorder aksesibel; toggle aktif/nonaktif jelas; form proyek (A+B), situs, journey (dengan `show_in_cv`, `cv_details`), tech stack (pemilih logo), kategori blog; **editor blok** (paragraph, heading 2–3, code dengan pemilih bahasa, image dengan upload+caption+alt, quote, list; tambah/hapus/urut); input `**tebal**` untuk about; form data CV; tombol CV publik dan "CV lengkap"; mengikuti gaya monokrom gelap & token `@theme`; komponen `components/common` yang dipakai ulang ditandai.
+- Selesai bila: layout desktop & mobile; daftar dengan reorder aksesibel; toggle aktif/nonaktif jelas; form proyek (A+B, termasuk `show_in_cv` + bagian khusus CV), situs, journey (`show_in_cv`, `cv_details`, `location`, `gpa`, `thesis`, periode bulan), tech stack (pemilih logo, `show_in_cv`, bagian khusus CV), kategori blog; **editor blok** (`p`, `h2`, `h3`, `code` dengan pemilih bahasa, `image` dengan upload+caption+alt, `quote`, `list`; tambah/hapus/urut); input `**tebal**` untuk about; form pengaturan CV (ringkasan, lokasi, bahasa, telepon); tombol CV publik dan "CV lengkap"; mengikuti gaya monokrom gelap & token `@theme`; komponen `components/common` yang dipakai ulang ditandai.
 
 **UX-3 · State & aksesibilitas — Must**
 - Butuh: UX-2, BE-7
@@ -321,8 +352,8 @@ Konvensi: `DB-*` database-engineer, `BE-*` backend-developer, `UX-*` uiux-design
 
 **FE-1 · Situs publik ke API — Must**
 - Butuh: BE-3, BE-7
-- Pekerjaan: isi `projectService`, `blogService`, `contentService` dengan fetch ke API (base URL dari env Vite); tambah service site settings dan ganti `SITE.*` langsung di 6 file (Navbar, Footer, HeroSection, LetsTalk, AboutSection, HomePage) — kecuali `MARQUEE`; tambah `error` pada `useAsyncData` dan tampilan error/kosong (tanpa fallback data statis).
-- Selesai bila: seluruh halaman publik tampil **identik** dengan versi mock (untuk data aktif); tidak ada import `@/data/` di luar `services/`; API mati menampilkan state error yang jelas, bukan layar putih; bio hero dan about tampil dari dua field berbeda.
+- Pekerjaan: isi `projectService`, `blogService`, `contentService` dengan fetch ke API (base URL dari env Vite); tambah service site settings dan ganti `SITE.*` langsung di 6 file (Navbar, Footer, HeroSection, LetsTalk, AboutSection, HomePage) — kecuali `MARQUEE`; susun `period` dan `isCurrent` journey dari `start_date`/`end_date` ("MM/YYYY — MM/YYYY" atau "— Present"); tambah `error` pada `useAsyncData` dan tampilan error/kosong (tanpa fallback data statis).
+- Selesai bila: seluruh halaman publik tampil **identik** dengan versi mock (untuk data aktif) — **satu pengecualian yang disetujui: periode entri pendidikan memakai format bulan (Q34)**; tidak ada import `@/data/` di luar `services/`; API mati menampilkan state error yang jelas, bukan layar putih; bio hero dan about tampil dari dua field berbeda.
 
 **FE-2 · Kerangka admin — Must**
 - Butuh: BE-2, UX-2
@@ -339,11 +370,11 @@ Konvensi: `DB-*` database-engineer, `BE-*` backend-developer, `UX-*` uiux-design
 
 **FE-4 · Admin: koleksi berurutan (tech stack, journey, principles) — Must**
 - Butuh: FE-3, BE-5
-- Selesai bila: tambah/ubah/hapus/urut ulang/aktif-nonaktif; pemilih logo meng-import `TECH_LOGOS` langsung dengan pratinjau `TechLogo`; journey punya `show_in_cv` dan `cv_details`; periode dengan tanggal mulai/selesai (kosong = Present); konfirmasi sebelum hapus.
+- Selesai bila: tambah/ubah/hapus/urut ulang/aktif-nonaktif; pemilih logo meng-import `TECH_LOGOS` langsung dengan pratinjau `TechLogo`; tech stack punya `show_in_cv` dan kolom khusus CV; journey punya `show_in_cv`, `cv_details`, `location`, `gpa`, `thesis`; periode dengan pemilih bulan (kosong = Present); konfirmasi sebelum hapus.
 
 **FE-5 · Admin: proyek (+ detail) — Must**
 - Butuh: FE-4, BE-5, BE-6
-- Selesai bila: CRUD proyek dengan seluruh field A+B (highlights & links dinamis); `isFeatured`, `size`, `tone`, urutan, `is_active`; unggah gambar lewat endpoint upload; slug dikunci setelah aktif (field nonaktif dengan penjelasan); pratinjau kartu.
+- Selesai bila: CRUD proyek dengan seluruh field A+B (highlights & links dinamis); `isFeatured`, `size`, `tone`, urutan, `is_active`, `show_in_cv` + kolom khusus CV; unggah gambar lewat endpoint upload; slug dikunci setelah aktif (field nonaktif dengan penjelasan); pratinjau kartu.
 
 **FE-6c · Admin: kategori blog — Must**
 - Butuh: FE-4, BE-4c
@@ -351,7 +382,7 @@ Konvensi: `DB-*` database-engineer, `BE-*` backend-developer, `UX-*` uiux-design
 
 **FE-6 · Admin: blog + editor blok — Must**
 - Butuh: FE-6c, BE-4b, BE-6
-- Selesai bila: CRUD tulisan; `is_active`; pilih kategori; cover opsional; editor blok untuk enam tipe (tambah/hapus/urut) menghasilkan JSON yang diterima BE-4b dan **dirender benar oleh `PostContent`** (renderer dipakai ulang; penyesuaian hanya bila Q33 memilih nama tipe baru); blok image mengunggah via endpoint upload; `readingMinutes` ditampilkan hanya-baca; pratinjau artikel.
+- Selesai bila: CRUD tulisan; `is_active`; pilih kategori; cover opsional; editor blok untuk tujuh tipe (`p`, `h2`, `h3`, `list`, `code`, `quote`, `image`; tambah/hapus/urut) menghasilkan JSON yang diterima BE-4b; **`PostContent` dirender benar untuk semua tujuh tipe** (renderer saat ini, menurut typedef `blogContent.js`, hanya mengenal lima — `h3` dan `image` ditambahkan; frontend-developer memverifikasi kondisi aktualnya); blok image mengunggah via endpoint upload; `readingMinutes` ditampilkan hanya-baca; pratinjau artikel.
 
 **FE-6b · Syntax highlighting halaman publik — Should (usulan)**
 - Butuh: FE-1
@@ -361,10 +392,10 @@ Konvensi: `DB-*` database-engineer, `BE-*` backend-developer, `UX-*` uiux-design
 - Butuh: FE-3, BE-6
 - Selesai bila: unggah/ganti potret (dark & light) dan gambar lain; cover blog opsional (Should); gagal-unggah menampilkan pesan jelas (tipe/ukuran). **Tidak ada unggah CV.**
 
-**FE-9 · Admin: data CV — Must**
-- Butuh: FE-4, BE-8, UX-2
-- Cakupan: ringkasan/lokasi CV, skill group & baris, butir proyek CV, languages, telepon.
-- Selesai bila: seluruh entitas CV dapat dibaca, diubah, ditambah, dihapus, diurutkan; error 422 per field; perubahan tercermin di CV yang di-generate (FE-10).
+**FE-9 · Admin: pengaturan CV — Must**
+- Butuh: FE-4, FE-5, BE-8, UX-2
+- Cakupan: `cv_summary`, `cv_location`, `cv_languages`, `phone`. Field CV pada journey, proyek, dan tech stack dikerjakan di FE-4/FE-5.
+- Selesai bila: field dapat dibaca dan diubah; daftar bahasa dapat ditambah/dihapus/diurutkan; error 422 per field; perubahan tercermin di CV yang di-generate (FE-10).
 
 **FE-10 · Tombol CV di situs & admin — Must**
 - Butuh: BE-10b, FE-1, FE-9
@@ -382,7 +413,7 @@ Konvensi: `DB-*` database-engineer, `BE-*` backend-developer, `UX-*` uiux-design
 
 **TW-1 · Dokumentasi skema & API — Must**
 - Butuh: DB-4, BE-7
-- Selesai bila: dokumen skema, kontrak data CV, dan kontrak API konsisten dengan implementasi; diagram relasi terbaca.
+- Selesai bila: `../portfolio-api/docs/database.md` (termasuk kontrak data CV dan diagram relasi) dan `../portfolio-api/docs/api.md` konsisten dengan implementasi; diagram relasi terbaca.
 
 **TW-2 · Panduan setup & operasi — Must**
 - Butuh: BE-11, FE-8
@@ -390,7 +421,7 @@ Konvensi: `DB-*` database-engineer, `BE-*` backend-developer, `UX-*` uiux-design
 
 **TW-3 · Perbarui `CLAUDE.md` & panduan admin — Must**
 - Butuh: FE-8
-- Selesai bila: Struktur/Alur data di `CLAUDE.md` mencerminkan backend, `features/admin`, status `src/data/` yang baru (dihapus), dan generator CV; panduan singkat admin (tambah proyek, tulis & aktifkan artikel, urut ulang, edit data CV & unduh CV). Perubahan `CLAUDE.md` dikonfirmasi pemilik.
+- Selesai bila: Struktur/Alur data di `CLAUDE.md` mencerminkan backend, `features/admin`, status `src/data/` yang baru (dihapus), dan generator CV; ringkasan keputusan di `CLAUDE.md` disesuaikan dengan rev. 5 (nama tipe blok `p/h2/h3/list/code/quote/image` menggantikan "paragraph, heading level 2–3…"; periode presisi bulan; satu sumber data CV mencakup journey, proyek, dan tech stack, bukan hanya riwayat karier); panduan singkat admin (tambah proyek, tulis & aktifkan artikel, urut ulang, edit data CV & unduh CV). Perubahan `CLAUDE.md` dikonfirmasi pemilik.
 
 ## 5. Ringkasan dependensi
 
@@ -399,11 +430,11 @@ Konvensi: `DB-*` database-engineer, `BE-*` backend-developer, `UX-*` uiux-design
 | PM-0 | — |
 | PM-2 | DB-3b |
 | PM-3 | BE-10b, DB-3c |
-| BE-0 | Q40 |
-| DB-0 | PM-0 |
+| BE-0 | — |
+| DB-0 | — |
 | DB-1 | PM-0, DB-0, BE-0 |
 | DB-2 | DB-1 |
-| DB-3a | DB-2 |
+| DB-3a | DB-2, Q47 |
 | DB-3b | DB-0, DB-1 |
 | DB-3c | DB-2, PM-2 |
 | DB-4 | DB-3a, DB-3c |
@@ -412,7 +443,7 @@ Konvensi: `DB-*` database-engineer, `BE-*` backend-developer, `UX-*` uiux-design
 | BE-2b | BE-2 |
 | BE-3 | BE-1, DB-3a |
 | BE-4 | BE-2, BE-3 |
-| BE-4b | BE-4, Q33 |
+| BE-4b | BE-4 |
 | BE-4c | BE-4 |
 | BE-5 | BE-4, BE-8 |
 | BE-6 | BE-2 |
@@ -438,7 +469,7 @@ Konvensi: `DB-*` database-engineer, `BE-*` backend-developer, `UX-*` uiux-design
 | FE-6 | FE-6c, BE-4b, BE-6 |
 | FE-6b | FE-1 |
 | FE-7 | FE-3, BE-6 |
-| FE-9 | FE-4, BE-8, UX-2 |
+| FE-9 | FE-4, FE-5, BE-8, UX-2 |
 | FE-10 | BE-10b, FE-1, FE-9 |
 | FE-8 | FE-1 … FE-7, FE-9, FE-10, DB-4, PM-3 |
 | FE-11 | BE-12 |
@@ -447,8 +478,8 @@ Konvensi: `DB-*` database-engineer, `BE-*` backend-developer, `UX-*` uiux-design
 | TW-3 | FE-8 |
 
 **Jalur kritis:** PM-0 → DB-1 → DB-2 → DB-3a → BE-3 → BE-4 → BE-5 → BE-7 → FE-1/FE-2 → FE-3 → FE-4 → FE-5/FE-6 → FE-8 → TW-3. Cabang CV: DB-3b → PM-2 → DB-3c → BE-9 → BE-10b → PM-3 → FE-8.
-**Dapat dimulai sekarang tanpa menunggu blocker:** UX-4 (spesifikasi desain CV dari PDF referensi). UX-1/UX-2 bisa mulai setelah PM-0.
-**Gerbang pemilik:** PM-0, PM-2, PM-3 — task ini menunggu Anda, bukan agent.
+**Dapat dimulai sekarang tanpa menunggu blocker:** BE-0, DB-0, UX-4. UX-1/UX-2 bisa mulai setelah PM-0.
+**Gerbang pemilik:** PM-0 (Q46), Q47, PM-2, PM-3 — task ini menunggu Anda, bukan agent.
 
 ## 6. Risiko
 
@@ -456,6 +487,8 @@ Konvensi: `DB-*` database-engineer, `BE-*` backend-developer, `UX-*` uiux-design
 |---|---|---|
 | Bentuk data API berbeda dari service saat ini | Komponen publik ikut diubah | BE-3 diuji terhadap fixture mock; DB-4 verifikasi kesetaraan. |
 | Tanpa fallback: API mati = situs publik kosong/error | Pengunjung melihat situs rusak | State error yang jelas (FE-1, UX-3); monitor uptime (BE-11). |
+| Baris khusus-CV (skill/butir proyek yang tidak ada di situs) tercampur dengan konten situs di tabel yang sama | Konten CV tampil di situs publik atau urutan layout situs rusak | Keputusan Q46 (penanda tampil-di-situs, urutan CV terpisah); filter di endpoint publik diuji (BE-3); pembeda jelas di admin (UX-1/UX-2). |
+| Periode entri yang hanya bertahun diberi bulan tebakan | Data karier di situs/CV tidak akurat | Q47: bulan berasal dari pemilik; diperiksa di PM-2. |
 | Hasil render CV berbeda dari PDF lama (font, jarak, jumlah halaman) | CV tidak layak pakai | UX-4 spesifikasi rinci; Q43 font; PM-3 persetujuan; PDF lama dipertahankan sampai disetujui. |
 | Chromium/Puppeteer di VPS: dependensi sistem, font, memori | Render gagal atau berbeda dari lokal | Uji di VPS sebelum PM-3 (BE-11); satu instance dipakai ulang; timeout; rate limit (BE-10c). |
 | Nomor telepon bocor lewat endpoint publik, isi/metadata PDF publik, bundle frontend, repo/log | Privasi | Telepon hanya di endpoint admin dan varian lengkap; tes eksplisit (BE-3, BE-9, BE-10b, FE-10); Q44 untuk `seed/cv-data.json`. |
@@ -465,28 +498,25 @@ Konvensi: `DB-*` database-engineer, `BE-*` backend-developer, `UX-*` uiux-design
 | Backup di server yang sama / restore tidak pernah diuji | Data hilang | BE-11: salin ke luar server, uji restore sekali. |
 | Upload gambar: file berbahaya/EXIF/ukuran | Keamanan, privasi | Magic bytes, WebP re-encode via `sharp`, batas 5 MB, nama UUID (BE-6). |
 | Editor blok & input `**tebal**` rumit | FE-6 membengkak | UX-2 menentukan kerumitan lebih dulu. |
+| Renderer `PostContent` belum mendukung `h3` dan `image` | Artikel baru tampil rusak | Ditambahkan di FE-6; diverifikasi dengan artikel contoh memuat semua tipe. |
 | Detail proyek/CV memuat info internal perusahaan (komentar di `projectDetails.js` menyebut IP/kredensial sengaja tidak dicantumkan) | Admin memudahkan kebocoran tak sengaja | Catatan peringatan di form (UX-2). |
-| Agent bekerja dari `portfolio-v2` tetapi backend di `../portfolio-api` (belum ada) | Agent tidak bisa mengakses/menulis repo backend | Q40: izin akses direktori tambahan sebelum BE-0. |
 
 ## 7. Pertanyaan terbuka
 
 **[BLOCKER]** menahan tahap yang disebut. Setiap pertanyaan menyertakan saran PM — saran bukan keputusan; balas "ikuti saran PM" untuk menerima semuanya.
 
 ### Menahan DB-1 (skema)
-- **Q22 [BLOCKER]** Skill CV berkelompok (Backend/Frontend/Database/Tools, ada sub-baris) dibuat terpisah dari tech stack berlogo di situs? *Saran:* terpisah — tabel `skill_groups` + baris berlabel.
-- **Q24 [BLOCKER]** Ringkasan CV dan lokasi CV ("Karawang, Jawa Barat") jadi field sendiri, terpisah dari `about.text` dan `LOCATION`? *Saran:* field terpisah.
-- **Q26 [BLOCKER]** Butir "Project Experience / Personal Project / Earlier projects" dikelola sebagai daftar CV terpisah, atau diturunkan dari tabel proyek? *Saran:* daftar terpisah dengan tautan opsional ke proyek situs.
-- **Q27 [BLOCKER]** Languages cukup nama bahasa, atau perlu tingkat kemahiran? *Saran:* cukup nama.
-- **Q34 [BLOCKER]** Periode: `start_date`/`end_date` tidak cukup untuk format "identik" — journey sekarang punya "2018 — 2022" (tahun saja) dan "09/2021 — 10/2021" (bulan). Perlu kolom presisi (year/month)? *Saran:* `date_precision` per entri.
-- **Q42 [BLOCKER]** Dengan satu tabel journey (Q21), data khas education (IPK, judul skripsi) dan lokasi (experience, certification) tidak punya kolom. Kolom terstruktur (`location`, `gpa`, `thesis`) atau diisi lewat `cv_details`? *Saran:* kolom terstruktur; `cv_details` khusus bullet.
+- **Q46 [BLOCKER]** Prinsip "tanpa tabel CV terpisah" meninggalkan data CV yang tidak punya baris di tabel situs (2.5 butir 7): skill di luar 15 tech stack beserta tiga baris Database berbentuk kalimat; dua butir proyek gabungan; GetContact CLI, "Others", dan 5 "Earlier projects"; serta urutan CV yang berbeda dari urutan situs. Bagaimana menyimpannya?
+  - **Opsi A — baris khusus-CV di tabel yang sama.** Tambah `show_in_site` (default true) di `tech_stack` dan `projects`; baris khusus-CV `show_in_site=false` (`logo` nullable bila `show_in_site=false`). Butir gabungan = satu baris khusus-CV, dan proyek asalnya (p7, p8, p9, p10, p6) `show_in_cv=false`. Tambah `cv_sort_order` agar urutan CV terlepas dari layout situs. Kolom khusus CV (nama final ditentukan DB-1): proyek — bagian CV (JMTO/Personal/Earlier), judul CV, deskripsi CV; skill — grup (Backend/Frontend/Database/Tools), label baris, teks baris. *Konsekuensi:* admin menampilkan baris campuran (perlu filter/penanda); endpoint publik wajib memfilter `show_in_site`.
+  - **Opsi B — kolom JSONB di pengaturan situs** (mis. `cv_extra_projects`, `cv_skills`) hanya untuk konten yang tidak punya baris; entri yang punya padanan tetap memakai `show_in_cv`. Tidak ada baris campuran di tabel situs. *Konsekuensi:* konten CV diedit di dua tempat dan urutan CV mengikuti daftar JSONB.
+  - *Saran PM:* **Opsi A** — satu mekanisme untuk semua entri CV, paling sesuai prinsip "tabel yang sudah ada + `show_in_cv`".
 
-### Menahan BE-0 / BE-4b / FE-6
-- **Q40 [BLOCKER untuk BE-0]** Agent bekerja dari `portfolio-v2` sedangkan backend di `../portfolio-api` (belum ada). Perlu izin akses direktori tambahan. Dokumen `docs/db` dan `docs/api` ditaruh di repo mana? *Saran:* dokumen rencana/desain tetap di `portfolio-v2/docs`; dokumen skema dan API di `portfolio-api/docs`.
-- **Q33 [BLOCKER untuk BE-4b/FE-6]** Jawaban Q6 menyebut "format sama seperti mock", tetapi tipe yang disebut berbeda (mock: `p`, `h2`, `code{lang,code}`; baru: `paragraph`, `heading` + level, `code{language,content}`). Pakai nama mock (+ `h3`, `image`), atau nama baru (renderer `PostContent` dan seed perlu disesuaikan)? *Saran:* nama baru, dengan satu langkah transform di seeder dan penyesuaian renderer.
+### Menahan DB-3a (seed)
+- **Q47 [BLOCKER untuk DB-3a]** Q34 mewajibkan bulan, tetapi entri pendidikan hanya bertahun ("2018 — 2022") di mock dan di PDF CV. Berapa bulan mulai dan lulusnya? PM tidak menebak. *Saran:* pemilik memberikan bulan; bila tidak diketahui pasti, pemilik memilih nilai yang boleh dipakai (mis. bulan resmi masuk/lulus dari ijazah).
 
 ### Tidak menahan (default dipakai bila tidak dijawab)
 - **Q35** "Dikunci setelah aktif": terkunci selamanya setelah pernah aktif, atau hanya selama aktif? *Saran:* terkunci selamanya setelah pernah aktif.
-- **Q36** Blok mana yang dihitung untuk `readingMinutes` dan pembulatannya? *Saran:* paragraph, heading, list, quote; code dan caption tidak dihitung; dibulatkan ke atas, minimal 1.
+- **Q36** Blok mana yang dihitung untuk `readingMinutes` dan pembulatannya? *Saran:* `p`, `h2`, `h3`, `list`, `quote`; `code` dan caption tidak dihitung; dibulatkan ke atas, minimal 1.
 - **Q37** Highlighter: shiki atau prism-react-renderer? Allowlist bahasa (mock memakai http, json, text, bash, nginx, js)? *Saran:* serahkan pilihan highlighter ke frontend-developer dengan syarat lazy-load; allowlist = bahasa mock + `jsx`, `sql`, `yaml`, `html`, `css`.
 - **Q38** Mitigasi CSRF untuk cookie auth lintas subdomain (SameSite=Lax)? *Saran:* wajib header kustom pada request mengubah data + cek `Origin`.
 - **Q39** Snapshot `src/data/*` disalin ke `portfolio-api` sebagai sumber seed; seeder juga butuh path ke `portfolio-v2/public/images` untuk potret. Setuju?
@@ -497,15 +527,82 @@ Konvensi: `DB-*` database-engineer, `BE-*` backend-developer, `UX-*` uiux-design
 - **Q31 / Q32** Default A13 dan A14 (lihat bagian 3). Beri tahu bila ingin lain.
 
 ### Sudah terjawab
-Q1–Q21, Q23, Q25, Q28, Q30 (lihat bagian 3). Q29 dianggap terjawab oleh Q13 dan Q23 (A8).
+Q1–Q28, Q30, Q33, Q34, Q40, Q42 (lihat bagian 3). Q29 dianggap terjawab oleh Q13 dan Q23 (A8).
 
 ## 8. Definisi selesai fitur
 
 - Semua task Must di bagian 4 memenuhi kriteria selesainya (Should/Could sesuai keputusan pemilik).
-- Situs publik tampil sama dengan sebelum migrasi dan membaca seluruh kontennya dari API; `src/data/*` sudah dihapus setelah DB-4 lulus.
+- Situs publik tampil sama dengan sebelum migrasi (kecuali format periode pendidikan, Q34) dan membaca seluruh kontennya dari API; `src/data/*` sudah dihapus setelah DB-4 lulus.
 - Pemilik dapat mengelola seluruh konten pada lingkup Q4 — termasuk data CV — lewat admin tanpa mengubah kode.
 - CV yang diunduh dari situs dibuat dari database dengan template di `portfolio-api/templates/cv/`, disetujui pemilik (PM-3), dan `public/cv/*.pdf` sudah dihapus setelah persetujuan itu.
 - Varian publik tidak memuat nomor telepon; varian lengkap hanya untuk admin yang login.
 - Tidak ada rahasia di repo; endpoint admin tidak dapat diakses tanpa autentikasi; semua input admin lolos validasi strict (422 per field).
 - Backup harian ke luar server dan monitor uptime aktif.
 - Dokumentasi (TW-1…TW-3) sesuai kondisi akhir.
+
+## 9. Keputusan otomatis
+
+Keputusan teknis yang diambil koordinator/agent tanpa bertanya (sesuai "Aturan pengambilan keputusan" di `CLAUDE.md`).
+
+### DB-0 (2026-11-29)
+1. Kontrak = objek keluaran `CvData` yang tidak bergantung skema penyimpanan; nama kolom indikatif sampai DB-1.
+2. `header.phone` tidak ada sebagai kunci (bukan `null`) di varian publik.
+3. BE-9 memformat tanggal (`MM/YYYY – Present`, en dash); template menerima string jadi.
+4. Section kosong dihilangkan beserta judulnya. Field wajib: `fullName`, `location`, `email`, `summary`, minimal 1 `experience`.
+5. Judul section (termasuk nama perusahaan di "Project Experience") = teks tetap di template.
+6. Section CV ditentukan dari `kind` journey: Work → Experience, Education → Education, Certification → Training & Certification.
+7. `title` journey pendidikan hanya jurusan; judul situs "Jurusan · GPA x" disusun dari `title` + `gpa`.
+8. `place` = organisasi, `location` = kota/negara (dipisah).
+9. `gpa` bertipe teks ("3.70").
+10. Pemisah judul butir proyek dan awalan "Thesis & Journal:" diserahkan ke template/UX-4.
+11. LinkedIn tidak masuk header CV (PDF lama tidak memuatnya).
+12. Skill dimodelkan sebagai baris teks per grup (`rows[].text`), bukan satu item per baris tech_stack.
+
+### BE-0 (2026-11-29)
+1. Dependensi: express, @prisma/client, dotenv (runtime), prisma (dev). Tanpa nodemon; dev pakai `node --watch`.
+2. Prisma dipin ke v7 (`prisma init` memasang v8 rc yang tidak cocok dengan @prisma/client 7).
+3. `prisma.config.ts` (nama standar Prisma 7) membaca `DATABASE_URL` lewat dotenv; server memakai `--env-file-if-exists`.
+4. Keluaran `prisma init` yang tidak dibutuhkan (`.agents`, `.claude`, `.windsurf`, `skills-lock.json`, `.env` contoh) dihapus dari repo.
+5. Prisma client memakai generator `prisma-client`, output `generated/prisma` (di-gitignore); import dari sana, bukan `@prisma/client` (catatan untuk DB-1/BE-3).
+6. Format respons sementara `{ success, data }`; format error tunggal dan CORS = BE-1.
+7. Layering route → controller → service → repository; file per fitur `<nama>.routes.js`, `<nama>.controller.js`, dst.
+8. Engines `node >=20`.
+
+### UX-4 (2026-11-29)
+1. Judul section 4 dan 5 serta sub-judul "Earlier projects" = teks tetap template (kontrak DB-0 aturan 5).
+2. Template tidak memformat tanggal; BE-9 mengirim string periode jadi (pendidikan "YYYY – YYYY", lainnya "MM/YYYY – MM/YYYY|Present").
+3. Pemisah judul butir ditentukan template: Project Experience `title.`, Personal Project `title –` (ikut bold); tidak ditambah bila judul sudah berakhir tanda baca.
+4. Awalan "Thesis & Journal:" dan "GPA " ditambahkan template; kolom `thesis` hanya berisi judul.
+5. Jurusan dan institusi dipisah " – " (en dash) oleh template.
+6. Label baris skill regular, label grup bold + titik dua dari template; Languages digabung ", ".
+7. Section 5 dibuang hanya bila `personalProjects` dan `earlierProjects.items` kosong; Skill opsional.
+8. Varian publik: tanpa kunci `phone`, metadata PDF tanpa telepon.
+9. Carlito gagal dimuat = render gagal, tanpa fallback font sistem. Tanpa ligatur, letter-spacing, hyphenation otomatis.
+10. Tanpa pengecilan font otomatis bila > 2 halaman; BE-10b mengembalikan jumlah halaman untuk peringatan di admin.
+11. Pemotongan halaman: `break-*`, `orphans/widows = 2`, keep-with-next untuk "Earlier projects".
+12. Bullet menempel di PDF lama dianggap cacat ekspor dan diperbaiki; nilai margin/font adalah perkiraan (≈) yang dikalibrasi BE-10a.
+
+**Pertanyaan UX-4 untuk pemilik (ditunda ke PM-2/PM-3):** K-1 teks tautan GitHub ("GitHub" vs URL pendek); `cv_location` "Karawang, Jawa Barat" vs "Karawang, West Java"; kalimat "over 3 years of professional experience" bergantung waktu.
+
+### DB-1 (2026-11-29) — desain saja, menunggu persetujuan pemilik sebelum DB-2
+Detail lengkap (17 keputusan) di `../portfolio-api/docs/database.md` bagian 10. Ringkasan:
+1. 10 tabel + 7 enum, tanpa tabel CV terpisah. Relasi hanya `users→refresh_tokens` (cascade) dan `blog_categories→blog_posts` (restrict).
+2. Q46 opsi A: `show_in_site`, `show_in_cv`, `cv_sort_order` + kolom CV di `projects` dan `tech_stack`; `tech_stack.logo` nullable; kolom situs `projects` nullable dengan CHECK kelengkapan untuk baris situs dan CHECK `show_in_site OR show_in_cv`.
+3. `sort_order` dan `cv_sort_order` tidak unik (reorder batch atomik tanpa trik dua langkah).
+4. Detail proyek digabung ke `projects` (1:1); query daftar memakai `select` eksplisit.
+5. `site_settings` singleton (`CHECK id=1`), kolom bertipe; `phone` dan `cv_*` tidak di respons publik; `social_links` tabel sendiri.
+6. Periode = `date` tanggal 1 (CHECK); pendidikan tampil `YYYY – YYYY` berdasarkan `kind`; judul pendidikan situs = `title · GPA gpa`; urutan CV journey = `start_date` terbaru.
+7. Blog: `content` JSONB (CHECK array), `published_at` tidak pernah dikosongkan, FK kategori RESTRICT.
+8. Auth: token disimpan SHA-256; tanpa register/reset/role lain/audit.
+9. Id konten Int auto-increment (dikirim sebagai string); id auth uuid; id principles diturunkan dari urutan.
+10. CHECK dan singleton ditulis sebagai SQL manual di migration DB-2 (Prisma tidak mendukung).
+11. Gambar = kolom URL, tanpa tabel media. Satu enum `Tone` untuk proyek dan blog.
+12. Default sementara Q35: slug proyek terkunci selama aktif; slug blog terkunci bila `published_at` terisi.
+
+### DB-2 persiapan (2026-11-29) — migration belum dijalankan, menunggu persetujuan isi SQL
+1. Migration awal `prisma/migrations/20261129000000_init/migration.sql` dibuat dengan `migrate diff --from-empty --to-schema` tanpa DB; 15 CHECK + singleton ditaruh di akhir berkas yang sama sebagai SQL manual.
+2. Rollback = `prisma/rollback/20261129000000_init.down.sql` manual (DROP semua; hanya lokal).
+3. Skrip `db:migrate`, `db:status`, `db:reset` dibungkus `scripts/assert-local-db.js` (hanya localhost + `portfolio_dev`). Tidak ada skrip `db push` dan `migrate deploy`.
+4. `.env.example` memakai db `portfolio_dev`. `.env` lokal belum ada.
+5. Konsekuensi CHECK `is_active → published_at`: service mengisi `published_at` pada UPDATE yang sama saat pertama kali mengaktifkan artikel.
+6. Penguncian slug (Q35) dijaga service, bukan DB.

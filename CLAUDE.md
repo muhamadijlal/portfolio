@@ -4,9 +4,11 @@ React 19 + Vite + Tailwind CSS v4 + React Router 7. **JavaScript (JSX), tanpa Ty
 Desain: monokrom gelap bergaya editorial (terinspirasi template "Derek"), font Geist.
 
 ## Alur data
+
 pages/ → features/ → hooks → services/ → data/ (mock). Saat backend siap, hanya isi services/ yang diubah.
 
 ## Struktur
+
 - `src/app/` — App, router
 - `src/pages/` — HomePage, ProjectsPage, BlogPage, NotFoundPage (default export, hanya menyusun section)
 - `src/features/<section>/` — hero, about, stack, projects, journey, blog, principles, contact (components/, hooks/, index.js)
@@ -17,6 +19,7 @@ pages/ → features/ → hooks → services/ → data/ (mock). Saat backend siap
 - `src/constants/` — routes, navigation, site
 
 ## Aturan
+
 - Alias `@/`; import feature lewat `index.js`; komponen tidak import `data/` langsung.
 - Named export, kecuali pages (default).
 - Warna pakai token `@theme` di `globals.css` (`bg-bg`, `bg-card`, `text-muted`, `border-line`, …).
@@ -24,7 +27,9 @@ pages/ → features/ → hooks → services/ → data/ (mock). Saat backend siap
 - Gambar lewat `ImageFrame`: otomatis placeholder bila file belum ada.
 
 ## Keputusan arsitektur (backend & admin)
+
 Rencana lengkap: `docs/plan/admin-backend.md`. Ringkasan keputusan:
+
 - **Backend** di repo terpisah `../portfolio-api`: Express.js (JavaScript ESM), PostgreSQL, Prisma. Deploy ke VPS (Puppeteer dipakai untuk generate CV). Repo ini hanya berisi frontend.
 - **Admin** ada di aplikasi Vite yang sama, route `/admin`, di-lazy-load agar bundle publik tidak membesar. Tidak ada menu/CRUD user, tanpa register.
 - **Auth:** satu user admin (kolom `role`, satu nilai `ADMIN`; middleware `authorize('ADMIN')` tetap dipasang). Akun dibuat seeder dari `.env`. JWT access (15 menit) + refresh (7 hari) di cookie httpOnly (`secure` di production, SameSite=Lax); refresh token disimpan ter-hash di DB. Tanpa 2FA. Ganti password lewat admin; reset via script CLI. Frontend `domain.com`, API `api.domain.com`; CORS hanya dari `FRONTEND_URL` dengan `credentials: true`. Rate limit di login.
@@ -40,6 +45,34 @@ Rencana lengkap: `docs/plan/admin-backend.md`. Ringkasan keputusan:
 - Data CV awal ditranskripsikan dari PDF lama ke `seed/cv-data.json` (draf); seed CV baru dijalankan setelah pemilik memeriksa dan menyetujuinya.
 - **Upload gambar:** `POST /api/admin/uploads` (multer), tipe dicek dari magic bytes (`file-type`), hanya jpg/png/webp, maks 5 MB, diproses ulang ke WebP dengan `sharp` (EXIF dibuang), nama file UUID, disimpan di `portfolio-api/uploads` dan di-serve statis.
 - **Validasi backend (strict):** Zod sebagai sumber kebenaran, schema `.strict()`, discriminated union per tipe blok, trim + batas panjang semua teks, slug `^[a-z0-9]+(-[a-z0-9]+)*$`, allowlist bahasa blok code, URL gambar hanya dari server sendiri, batas jumlah blok dan ukuran body. Gagal validasi → 422 dengan error per field. Validasi frontend hanya untuk UX.
+- **Baris khusus-CV (Q46, opsi A):** skill dan butir proyek CV yang tidak ada di situs disimpan di tabel yang sama (`tech_stack`, `projects`) dengan `show_in_site` (default true) dan `cv_sort_order` (urutan CV terpisah dari layout situs). Endpoint publik wajib memfilter `show_in_site`. `tech_stack.logo` nullable (baris khusus-CV tidak punya logo). Admin punya filter Situs / CV / Keduanya.
+- **Migration:** jangan pernah pakai `prisma db push`; selalu `prisma migrate`. CHECK constraint dan singleton (`site_settings` id=1) ditulis sebagai SQL manual di file migration. Migration hanya dijalankan ke database lokal `portfolio_dev` setelah isinya disetujui pemilik.
+- **Ganti password:** semua refresh token milik user dihapus/dicabut (BE-1/BE-2).
+- **Tampilan situs publik harus identik dengan mock.** Format tampilan journey ditentukan `kind`: Education = "YYYY – YYYY" + judul "jurusan · GPA x"; Certification = "place · location"; Work tetap seperti mock.
+- **Slug (Q35):** terkunci hanya selama `is_active = true`.
+- **Rahasia:** `.env` dan `seed/cv-data.json` tidak pernah di-commit (di-gitignore di `../portfolio-api`).
+- **Periode pendidikan (Q47):** ditampilkan tahun saja di situs dan CV ("2018 – 2022"); kolom tetap tanggal, bulan diisi Januari (mulai) dan Desember (selesai) bila bulan asli tidak diketahui. Entri lain tetap "MM/YYYY — MM/YYYY".
+- **Satu versi teks situs & CV:** "Informatics Engineering", institusi "Universitas Buana Perjuangan Karawang", lokasi "Karawang, West Java"; judul sertifikasi mengikuti versi PDF lama. CV publik menampilkan email, kota/provinsi, dan GitHub seperti PDF lama, tanpa alamat lengkap; telepon hanya di varian admin (Q23).
+
+Tambahkan bagian ini ke CLAUDE.md:
+
+## Aturan pengambilan keputusan
+
+Putuskan sendiri tanpa bertanya, catat keputusannya di docs/plan/ bagian "Keputusan otomatis":
+
+- Pilihan teknis yang tidak terlihat oleh pengunjung (struktur folder, nama variabel, library kecil, format internal).
+- Pilih opsi paling sederhana yang memenuhi kebutuhan saat ini. Jangan siapkan fitur "mungkin nanti".
+- Pakai data/tabel/komponen yang sudah ada sebelum membuat yang baru.
+- Ikuti pola yang sudah diputuskan di "Keputusan arsitektur".
+
+WAJIB tanya ke user:
+
+- Data pribadi (apa yang tampil publik: telepon, email, alamat).
+- Isi konten (teks, data CV, urutan tampilan, tanggal).
+- Hal yang memengaruhi biaya, keamanan, atau tampilan situs publik.
+- Menghapus file atau data.
+- Mengubah keputusan yang sudah tercatat di "Keputusan arsitektur".
 
 # Tim agent & alur kerja
+
 @CLAUDE.agents.md
