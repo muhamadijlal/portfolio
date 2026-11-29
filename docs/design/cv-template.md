@@ -71,7 +71,7 @@ Perataan teks isi:
 
 - Semua teks **hitam murni #000**. Tanpa warna aksen.
 - Tautan (email, GitHub) biru dan bergaris bawah, ≈ **#0563C1** (biru hyperlink Word, perkiraan). Email = `mailto:`, GitHub = URL dari `header.github.url`. Nomor telepon **teks biasa**, bukan tautan `tel:`.
-- Teks tautan GitHub memakai `header.github.label` ("GitHub"). Lihat K-1 di §11.
+- Teks tautan GitHub memakai `header.github.label` = URL tanpa skema dan slash akhir, mis. `github.com/muhamadijlal` (K-1 diputuskan di Q56); `href` tetap URL lengkap.
 
 ## 4. Struktur dan urutan section
 
@@ -99,7 +99,7 @@ Catatan:
 
 ### 5.1 Header
 - Nama di tengah, satu baris. Di bawahnya baris kontak di tengah dengan separator ` | ` (spasi, pipa U+007C, spasi).
-- Urutan item: **Lokasi | Telepon | Email | GitHub**. Contoh varian lengkap: `<location> | <phone> | <email> | GitHub`. Varian publik membuang Telepon **beserta** separatornya: `<location> | <email> | GitHub`.
+- Urutan item: **Lokasi | Telepon | Email | GitHub**. Contoh varian lengkap: `<location> | <phone> | <email> | github.com/<user>`. Varian publik membuang Telepon **beserta** separatornya: `<location> | <email> | github.com/<user>`.
 - Separator hanya di antara item yang terisi. Lokasi di header memakai `header.location` (cv_location), terpisah dari lokasi situs.
 - Tidak ada LinkedIn atau alamat lengkap di header (Q49, keputusan DB-0 no. 11).
 - Jarak nama → kontak ≈ 2 pt. Tidak ada garis di bawah header. Jarak kontak → judul section pertama ≈ 10 pt.
@@ -250,7 +250,7 @@ Ukuran §2–§5 adalah perkiraan; kalibrasi dengan urutan ini, berhenti begitu 
 
 | ID | Pertanyaan | Saran |
 |---|---|---|
-| K-1 | Teks tautan "GitHub" menyembunyikan URL. Banyak ATS hanya membaca teks, jadi URL tidak tertangkap. Tetap "GitHub" atau tampilkan URL pendek (mis. `github.com/<user>`)? | Tampilkan URL pendek, tautan tetap aktif. Mengubah tampilan publik, jadi butuh persetujuan (PM-3). Default sampai dijawab: "GitHub" seperti PDF lama |
+| K-1 | Teks tautan "GitHub" menyembunyikan URL. Banyak ATS hanya membaca teks, jadi URL tidak tertangkap. Tetap "GitHub" atau tampilkan URL pendek (mis. `github.com/<user>`)? | **Diputuskan (Q56):** tampilkan `github.com/muhamadijlal` (tanpa skema), tautan tetap aktif ke URL lengkap |
 | K-3 | Penurunan ukuran font otomatis bila lewat 2 halaman? | Tidak. Cukup peringatan di admin |
 | K-4 | Perlu terjemah mengubah label tetap (mis. "Skill" jadi "Skills", "Languages")? | Tidak. Ikuti PDF lama |
 
@@ -258,6 +258,6 @@ K-2 (judul kelompok proyek sebagai data) **dicabut**: diputuskan sebagai teks te
 
 ### Catatan konten PDF lama (bukan ruang lingkup template, untuk PM-2/PM-3)
 - "Informatic Engineering" dan nama institusi sudah diseragamkan oleh Q48.
-- Lokasi campur bahasa: "Karawang, Jawa Barat" (header, `cv_location`) vs "Karawang, West Java" (entri UBP). Q48 hanya menyeragamkan entri; header menunggu pemilik di PM-2.
+- ~~Lokasi campur bahasa~~ **Selesai (Q56):** `cv_location` = "Karawang, West Java". Sebelumnya "Karawang, Jawa Barat" (header, `cv_location`) vs "Karawang, West Java" (entri UBP). Q48 hanya menyeragamkan entri; header menunggu pemilik di PM-2.
 - Kalimat "over 3 years of professional experience" bergantung waktu; perbarui di data, bukan di template.
 - Bentuk kata kerja bullet campur: `Develop…` dan `Built…`.
