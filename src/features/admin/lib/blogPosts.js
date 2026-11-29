@@ -1,82 +1,34 @@
+import { isSafeHref } from "@/lib/markedText.js";
+import { normalizeBlocks } from "./blockDoc.js";
 import { SLUG_PATTERN } from "./slug.js";
 import { checkText } from "./validation.js";
 
 /**
- * Logika murni tulisan blog admin: tipe blok, operasi daftar blok, nilai form <-> body API, validasi klien (UX saja;
- * server sumber kebenaran). Kontrak blok: ../portfolio-api/docs/api.md "Tulisan blog". Batas dari `meta.limits.blogPost`
- * dan `meta.limits.blog`; allowlist bahasa dari `meta.codeLanguages`.
+ * Logika murni tulisan blog admin: nilai form <-> body API, validasi klien (UX saja; server sumber kebenaran).
+ * Isi artikel (`content`) di nilai form = blok API siap kirim (keluaran `docToBlocks` editor TipTap; lihat blockDoc.js).
+ * Kontrak blok: ../portfolio-api/docs/api.md "Tulisan blog". Batas dari `meta.limits.blogPost` dan `meta.limits.blog`;
+ * allowlist bahasa dari `meta.codeLanguages`.
  */
 
-export const BLOCK_TYPES = [
-  { type: "p", label: "Paragraf" },
-  { type: "h2", label: "Judul bagian (H2)" },
-  { type: "h3", label: "Judul sub-bagian (H3)" },
-  { type: "list", label: "Daftar" },
-  { type: "code", label: "Kode" },
-  { type: "quote", label: "Kutipan" },
-  { type: "image", label: "Gambar" },
-];
-/** Nama pendek untuk pengumuman, label error, dan header blok. */
+/** Nama pendek untuk label error dan pratinjau. */
 export const BLOCK_NAME = { p: "Paragraf", h2: "H2", h3: "H3", list: "Daftar", code: "Kode", quote: "Kutipan", image: "Gambar" };
 
-const FIELD_LABEL = { text: "Teks", items: "Daftar", lang: "Bahasa", code: "Kode", src: "Gambar", alt: "Teks alternatif", caption: "Keterangan", type: "Tipe" };
-
-let seq = 0;
-/** Kunci React stabil per blok di editor; dibuang saat membuat body API. */
-const nextUid = () => `blk${++seq}`;
-
-/** Blok baru yang kosong; bahasa kode default `text`. */
-export function newBlock(type) {
-  const base = { uid: nextUid(), type };
-  switch (type) {
-    case "list": return { ...base, items: [""] };
-    case "code": return { ...base, lang: "text", code: "" };
-    case "image": return { ...base, src: "", alt: "", caption: "" };
-    default: return { ...base, text: "" };
-  }
-}
-
-/** Blok dari API -> blok editor (field opsional diisi string kosong). */
-export function fromBlock(b) {
-  const base = { uid: nextUid(), type: b.type };
-  switch (b.type) {
-    case "list": return { ...base, items: [...(b.items ?? [])] };
-    case "code": return { ...base, lang: b.lang ?? "text", code: b.code ?? "" };
-    case "image": return { ...base, src: b.src ?? "", alt: b.alt ?? "", caption: b.caption ?? "" };
-    default: return { ...base, text: b.text ?? "" };
-  }
-}
-
-/** Blok editor -> blok API (tanpa uid; teks di-trim kecuali `code`; caption kosong dibuang). */
-export function toBlock(b) {
-  switch (b.type) {
-    case "list": return { type: "list", items: b.items.map((s) => s.trim()) };
-    case "code": return { type: "code", lang: b.lang, code: b.code };
-    case "image": {
-      const caption = b.caption.trim();
-      return { type: "image", src: b.src, alt: b.alt.trim(), ...(caption ? { caption } : {}) };
-    }
-    default: return { type: b.type, text: b.text.trim() };
-  }
-}
-
-/** Sisipkan `block` pada indeks `index` (0 = paling atas, length = paling bawah). */
-export function insertAt(blocks, index, block) {
-  return [...blocks.slice(0, index), block, ...blocks.slice(index)];
-}
-export const removeAt = (blocks, index) => blocks.filter((_, i) => i !== index);
-/** Geser blok `index` sebanyak `delta`; null bila di luar batas. */
-export function moveBlock(blocks, index, delta) {
-  const j = index + delta;
-  if (index < 0 || index >= blocks.length || j < 0 || j >= blocks.length) return null;
-  const next = [...blocks];
-  [next[index], next[j]] = [next[j], next[index]];
-  return next;
-}
+const FIELD_LABEL = {
+  text: "Teks",
+  items: "Daftar",
+  lang: "Bahasa",
+  code: "Kode",
+  src: "Gambar",
+  alt: "Teks alternatif",
+  caption: "Keterangan",
+  type: "Tipe",
+  marks: "Format teks",
+  href: "Alamat tautan",
+};
 
 export const EMPTY_POST = { title: "", slug: "", excerpt: "", categoryId: "", tone: "slate", coverImage: "", content: [], isActive: false };
 
-/** DTO admin -> nilai form. `categoryId` string agar cocok dengan <select>. */
+/** DTO admin -> nilai form. `categoryId` string agar cocok dengan <select>; isi artikel dinormalkan ke bentuk keluaran editor. */
 export function fromPost(dto) {
   return {
     title: dto.title,
@@ -85,7 +37,7 @@ export function fromPost(dto) {
     categoryId: dto.categoryId == null ? "" : String(dto.categoryId),
     tone: dto.tone ?? "slate",
     coverImage: dto.coverImage ?? "",
-    content: (dto.content ?? []).map(fromBlock),
+    content: normalizeBlocks(dto.content ?? []),
     isActive: dto.isActive,
   };
 }
@@ -99,15 +51,27 @@ export function toPostBody(v) {
     categoryId: Number(v.categoryId),
     tone: v.tone,
     coverImage: v.coverImage || null,
-    content: v.content.map(toBlock),
+    content: v.content,
     isActive: v.isActive,
   };
 }
 
+/** Masalah format inline (marks) satu teks; `prefix` mis. "" atau "items.2.". */
+function markProblems(marks, blog, prefix, put) {
+  const max = blog.marksMax ?? 100;
+  const hrefMax = blog.linkHref ?? 2048;
+  if ((marks ?? []).length > max) put(`${prefix}marks`, `Maksimal ${max} format teks per blok`);
+  (marks ?? []).forEach((m, j) => {
+    if (m.type !== "link") return;
+    if (!isSafeHref(m.href)) put(`${prefix}marks.${j}.href`, "Tautan harus https:// yang valid");
+    else if (m.href.length > hrefMax) put(`${prefix}marks.${j}.href`, `Maksimal ${hrefMax} karakter`);
+  });
+}
+
 /**
- * Masalah satu blok -> { [field]: pesan } (kunci field sama dengan jalur 422: text, items, items.N, lang, code, src, alt, caption).
+ * Masalah satu blok API -> { [path]: pesan } (kunci sama dengan jalur 422: text, items.N, marks.J.href, lang, code, src, alt, caption).
  * Dipakai validasi simpan dan pratinjau (blok bermasalah tidak dikirim ke PostContent).
- * @param {object} block blok editor
+ * @param {object} block blok API (keluaran docToBlocks)
  * @param {{ blog: object, langs: string[] }} ctx `meta.limits.blog` dan nilai bahasa yang diizinkan
  */
 export function blockProblems(block, { blog, langs }) {
@@ -116,6 +80,7 @@ export function blockProblems(block, { blog, langs }) {
   switch (block.type) {
     case "p":
       put("text", checkText(block.text, { required: true, max: blog.textBlock }));
+      markProblems(block.marks, blog, "", put);
       break;
     case "h2":
     case "h3":
@@ -123,11 +88,16 @@ export function blockProblems(block, { blog, langs }) {
       break;
     case "quote":
       put("text", checkText(block.text, { required: true, max: blog.quoteBlock }));
+      markProblems(block.marks, blog, "", put);
       break;
     case "list":
       if (block.items.length === 0) e.items = "Minimal 1 item";
       else if (block.items.length > blog.listItemsMax) e.items = `Maksimal ${blog.listItemsMax} item`;
-      block.items.forEach((s, i) => put(`items.${i}`, checkText(s, { required: true, max: blog.listItem })));
+      block.items.forEach((it, i) => {
+        const item = typeof it === "string" ? { text: it } : it;
+        put(`items.${i}`, checkText(item.text, { required: true, max: blog.listItem }));
+        markProblems(item.marks, blog, `items.${i}.`, put);
+      });
       break;
     case "code":
       if (!langs.includes(block.lang)) e.lang = "Pilih bahasa dari daftar";
@@ -159,52 +129,45 @@ export function validatePost(v, ctx) {
   v.content.forEach((b, i) => {
     for (const [field, msg] of Object.entries(blockProblems(b, ctx))) e[`content.${i}.${field}`] = msg;
   });
-  if (!e.content && JSON.stringify(v.content.map(toBlock)).length > ctx.blog.maxContentChars) e.content = `Isi artikel terlalu besar (maks ${ctx.blog.maxContentChars} karakter)`;
+  if (!e.content && JSON.stringify(v.content).length > ctx.blog.maxContentChars) e.content = `Isi artikel terlalu besar (maks ${ctx.blog.maxContentChars} karakter)`;
   return e;
 }
 
-/** Error berjalur `content.<i>.<field>` -> { [field]: pesan } untuk blok ke-`index` (`content.<i>` saja -> `_`). */
-export function blockErrors(errors, index) {
-  const prefix = `content.${index}`;
-  const out = {};
-  for (const [key, msg] of Object.entries(errors)) {
-    if (key === prefix) out._ = msg;
-    else if (key.startsWith(`${prefix}.`)) out[key.slice(prefix.length + 1)] = msg;
-  }
-  return out;
+/** Indeks blok dari kunci error `content.<i>...` (null bila bukan kunci blok). */
+export function blockIndexOf(key) {
+  const m = /^content\.(\d+)(?:\.|$)/.exec(key);
+  return m ? Number(m[1]) : null;
 }
 
-/** Peta { [N]: pesan } untuk `items.N` pada satu blok daftar. */
-export function itemErrors(fieldErrors) {
-  const out = {};
-  for (const [key, msg] of Object.entries(fieldErrors)) {
-    const m = /^items\.(\d+)$/.exec(key);
-    if (m) out[Number(m[1])] = msg;
-  }
-  return out;
-}
+const snippet = (b) => {
+  const t = typeof b?.text === "string" ? b.text.replace(/\s+/g, " ") : "";
+  return t ? ` "${t.length > 28 ? `${t.slice(0, 28)}...` : t}"` : "";
+};
 
-/** Label ringkasan error: `content.3.alt` -> "Blok 4 (Gambar): Teks alternatif". */
+/** Label ringkasan error: `content.3.alt` -> `Blok 4 (Gambar): Teks alternatif`. */
 export function postErrorLabels(errors, content) {
   const base = { title: "Judul", slug: "Slug", excerpt: "Ringkasan", categoryId: "Kategori", tone: "Tone", coverImage: "Cover", content: "Isi artikel", isActive: "Status" };
   const out = {};
   for (const key of Object.keys(errors)) {
-    const m = /^content\.(\d+)(?:\.(\w+)(?:\.(\d+))?)?$/.exec(key);
-    if (!m) {
+    const i = blockIndexOf(key);
+    if (i === null) {
       out[key] = base[key] ?? key;
       continue;
     }
-    const i = Number(m[1]);
-    const type = content[i]?.type;
-    const where = `Blok ${i + 1}${type ? ` (${BLOCK_NAME[type]})` : ""}`;
-    const field = m[2] ? FIELD_LABEL[m[2]] ?? m[2] : null;
-    out[key] = field ? `${where}: ${field}${m[3] !== undefined ? ` ${Number(m[3]) + 1}` : ""}` : where;
+    const block = content[i];
+    const where = `Blok ${i + 1}${block ? ` (${BLOCK_NAME[block.type] ?? block.type}${snippet(block)})` : ""}`;
+    const path = key.split(".").slice(2);
+    const itemNo = path[0] === "items" && /^\d+$/.test(path[1] ?? "") ? ` ${Number(path[1]) + 1}` : "";
+    const inMarks = path.includes("marks");
+    const name = path.find((p) => FIELD_LABEL[p] && p !== "marks" && p !== "href") ?? path.find((p) => FIELD_LABEL[p]);
+    const field = name ? `${FIELD_LABEL[name]}${itemNo}${inMarks && name !== "marks" ? " (format teks)" : ""}` : null;
+    out[key] = field ? `${where}: ${field}` : where;
   }
   return out;
 }
 
 /**
- * Pembagian blok untuk pratinjau: segmen berurutan { kind: "valid", blocks } (dikirim ke PostContent, tanpa uid) dan
+ * Pembagian blok untuk pratinjau: segmen berurutan { kind: "valid", blocks } (dikirim ke PostContent) dan
  * { kind: "invalid", index, block, reason } untuk blok yang belum lolos validasi klien.
  */
 export function previewSegments(content, ctx) {
@@ -217,8 +180,8 @@ export function previewSegments(content, ctx) {
       return;
     }
     const last = out[out.length - 1];
-    if (last?.kind === "valid") last.blocks.push(toBlock(b));
-    else out.push({ kind: "valid", blocks: [toBlock(b)] });
+    if (last?.kind === "valid") last.blocks.push(b);
+    else out.push({ kind: "valid", blocks: [b] });
   });
   return out;
 }

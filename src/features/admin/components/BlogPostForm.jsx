@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { lazy, Suspense, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
 import { BackLink } from "@/components/common/BackLink";
@@ -8,7 +8,6 @@ import { TrashIcon } from "@/components/common/Icons";
 import { formatDate } from "@/lib/formatDate";
 import { toPost } from "@/constants/routes";
 import { AdminPageHeader } from "./AdminPageHeader";
-import { BlockEditor } from "./BlockEditor";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { DeleteDialog } from "./DeleteDialog";
 import { FormActionBar } from "./FormActionBar";
@@ -28,8 +27,11 @@ import { useBlogCategories } from "../hooks/useBlogCategories.js";
 import { useCollectionItem } from "../hooks/useCollectionItem.js";
 import { useItemForm } from "../hooks/useItemForm.js";
 import { ADMIN_ROUTES } from "../constants.js";
-import { EMPTY_POST, fromPost, postErrorLabels, postVisibilityChange, toPostBody, validatePost } from "../lib/blogPosts.js";
+import { EMPTY_POST, blockIndexOf, fromPost, postErrorLabels, postVisibilityChange, toPostBody, validatePost } from "../lib/blogPosts.js";
 import { slugify } from "../lib/slug.js";
+
+// Editor TipTap dimuat lazy: hanya diunduh saat form artikel dibuka (tidak membesarkan chunk admin awal).
+const ArticleEditor = lazy(() => import("./editor/ArticleEditor").then((m) => ({ default: m.ArticleEditor })));
 
 const TABS = [
   { id: "edit", label: "Edit" },
@@ -76,6 +78,7 @@ function BlogPostFormBody({ item, meta, categories }) {
   const [askDelete, setAskDelete] = useState(false);
   const [uploads, setUploads] = useState(0);
   const slugTouched = useRef(Boolean(item?.slug));
+  const editorRef = useRef(null);
 
   const form = useItemForm({
     entity: "blogPosts",
@@ -109,11 +112,15 @@ function BlogPostFormBody({ item, meta, categories }) {
     form.submit(e);
   }
 
-  function fixBlock(index) {
+  function fixBlock(index, key) {
     flushSync(() => setTab("edit"));
-    const target = values.content[index];
-    document.getElementById(`block-${target?.uid}`)?.focus();
+    editorRef.current?.focusBlock(index, key);
   }
+
+  // Error blok (content.<i>...) tampil di ringkasan editor; sisanya di ringkasan form di atas.
+  const blockErrors = Object.fromEntries(Object.entries(errors).filter(([k]) => blockIndexOf(k) !== null));
+  const pageErrors = Object.fromEntries(Object.entries(errors).filter(([k]) => blockIndexOf(k) === null));
+  const errorLabels = postErrorLabels(errors, values.content);
 
   return (
     <>
@@ -133,7 +140,7 @@ function BlogPostFormBody({ item, meta, categories }) {
         className="flex max-w-3xl flex-col gap-6"
       >
         {form.general && <InlineNotice role="alert" tone="error">{form.general}</InlineNotice>}
-        <FormErrorSummary errors={errors} labels={postErrorLabels(errors, values.content)} />
+        <FormErrorSummary errors={pageErrors} labels={errorLabels} />
         {uploads > 0 && <InlineNotice>Gambar sedang diunggah. Tunggu selesai sebelum menyimpan.</InlineNotice>}
 
         <FormCard label="Publikasi" title="Status">
@@ -231,17 +238,21 @@ function BlogPostFormBody({ item, meta, categories }) {
             <p id="field-content" tabIndex={-1} className="text-[13px] text-ink focus:outline-none">Error: {errors.content}</p>
           )}
           <div id={EDIT_PANEL} hidden={tab !== "edit"}>
-            <BlockEditor
-              blocks={values.content}
-              onChange={(next) => setValue("content", next)}
-              errors={errors}
-              blog={blog}
-              languages={languages}
-              onUploadingChange={(u) => setUploads((n) => Math.max(0, n + (u ? 1 : -1)))}
-            />
+            <BlockErrorSummary errors={blockErrors} labels={errorLabels} onSelect={fixBlock} />
+            <Suspense fallback={<p className="text-[15px] text-soft">Memuat editor...</p>}>
+              <ArticleEditor
+                ref={editorRef}
+                blocks={values.content}
+                onChange={(next) => setValue("content", next)}
+                errors={blockErrors}
+                blog={blog}
+                languages={languages}
+                onUploadingChange={(u) => setUploads((n) => Math.max(0, n + (u ? 1 : -1)))}
+              />
+            </Suspense>
           </div>
           <div id={PREVIEW_PANEL} hidden={tab !== "preview"}>
-            <PostPreview values={values} categoryName={categoryName} saved={saved} ctx={ctx} onFix={fixBlock} />
+            <PostPreview values={values} categoryName={categoryName} saved={saved} ctx={ctx} onFix={(i) => fixBlock(i)} />
           </div>
         </FormCard>
 
@@ -262,5 +273,34 @@ function BlogPostFormBody({ item, meta, categories }) {
         {form.pendingConfirm}
       </ConfirmDialog>
     </>
+  );
+}
+
+/** Ringkasan error per blok di atas editor: "Blok i (...): pesan"; klik memfokuskan/menyorot node ke-i. */
+function BlockErrorSummary({ errors, labels, onSelect }) {
+  const keys = Object.keys(errors);
+  if (keys.length === 0) return null;
+  return (
+    <InlineNotice role="alert" tone="error">
+      <p className="font-medium text-ink">{keys.length} masalah pada isi artikel</p>
+      <ul className="mt-1 list-disc pl-5">
+        {keys.map((key) => (
+          <li key={key}>
+            <a
+              id={`field-${key}`}
+              href={`#field-${key}`}
+              className="underline underline-offset-2"
+              onClick={(e) => {
+                e.preventDefault();
+                onSelect(blockIndexOf(key), key);
+              }}
+            >
+              {labels[key] ?? key}
+            </a>
+            : {errors[key]}
+          </li>
+        ))}
+      </ul>
+    </InlineNotice>
   );
 }
