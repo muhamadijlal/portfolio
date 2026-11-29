@@ -8,7 +8,9 @@ const MUTATING = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 async function send(path, { method, body }) {
   const headers = { Accept: "application/json" };
-  if (body !== undefined) headers["Content-Type"] = "application/json";
+  // FormData: biarkan browser menulis Content-Type multipart beserta boundary-nya.
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+  if (body !== undefined && !isForm) headers["Content-Type"] = "application/json";
   // Header CSRF (docs/auth.md): wajib pada request yang mengubah data.
   if (MUTATING.has(method)) headers["X-Requested-With"] = "XMLHttpRequest";
 
@@ -18,7 +20,7 @@ async function send(path, { method, body }) {
       method,
       headers,
       credentials: "include",
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, "NETWORK_ERROR", "Tidak bisa menghubungi server. Periksa koneksi lalu coba lagi.");

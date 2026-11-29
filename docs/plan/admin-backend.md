@@ -740,3 +740,22 @@ Bundle: chunk `AdminApp` 24,47 → 52,24 kB (gzip 7,74 → 15,07); chunk utama 4
 
 ### FE-3 ringkasan (2026-11-29) — selesai, build sukses; detail di bagian FE-3 yang ditulis agent di atas
 Chunk `AdminApp` 24,47 → 52,24 kB (gzip 15,07); chunk utama 437,12 → 437,76 kB (+0,64 dari modul `Icons` bersama); CSS 54,13 → 56,07 kB. Seksi Simpan sendiri-sendiri, satu `UnsavedGuard` per halaman, batas panjang dibaca dari `/api/admin/meta`. Naik/Turun tautan sosial ditunda (BE-5 sudah ada → ditambahkan di FE-4). Belum diuji di browser dengan login nyata; wording UI = usulan.
+
+### FE-7 (2026-11-29) — halaman `/admin/media` selesai, `npm run build` sukses (satu-satunya peringatan: chunk r3f > 500 kB, sudah ada sebelumnya)
+Bundle: chunk `AdminApp` 56,93 kB (gzip 16,30) setelah FE-3 + FE-7 (tanpa FE-4 terpisah); chunk utama 437,77 kB.
+1. `ImageUploadField` (terkontrol: `value` path `/uploads/<uuid>.webp`, `onChange(url)`, `alt` untuk pratinjau, `error`, `hint`, `disabled`, `onUploadingChange`) siap dipakai FE-5/FE-6. Unggah bukan simpan; tombol hapus tidak ada (pemanggil menambah sendiri untuk slot opsional). `alt` blok/cover dikelola field alt pemanggil.
+2. Dua slot potret = dua seksi `PortraitSlot` dengan Simpan sendiri (`PATCH` hanya field slotnya), satu `UnsavedGuard`. Berkas lama tidak dibersihkan di server (tertulis di petunjuk slot).
+3. `apiClient` mendukung `FormData` (tanpa Content-Type manual). Cek klien (jpg/png/webp, <= 5 MB) hanya UX; pesan khusus 413/415/422.
+4. Belum diuji di browser dengan login/unggah nyata; diuji lewat fetch tiruan (FormData, header CSRF, pemetaan error).
+
+### FE-4 (2026-11-29) — tech stack, journey, prinsip + Naik/Turun tautan sosial selesai, `npm run build` sukses tanpa peringatan baru
+Bundle: chunk `AdminApp` 56,93 → 113,21 kB (gzip 30,86; ikut FE-7); chunk utama 437,77 → 437,98 kB; CSS 57,93 kB. Rute: `tech-stack` (+`new`, `new?mode=cv`, `:id`), `journey` (+`new`, `:id`), `principles`; placeholder ketiganya dihapus dari `PLACEHOLDER_PAGES`.
+Keputusan otomatis:
+1. Pola daftar tunggal `AdminList` (+`useReorder`, `useOrderSave`, `useRowToggles`, `useCollection`); form halaman penuh memakai `useItemForm` (POST/PUT penuh, 422 per field, hapus, "Nonaktifkan saja", konfirmasi bila simpan menghilangkan konten dari situs/CV). Lensa `?lens=site|cv|both` dan `?status=` di query string; journey `?cv=in|out`.
+2. Reorder: hanya tombol Naik/Turun (fokus tetap di tombol yang sama, pengumuman live region); **seret-lepas tidak dibuat** (UX-2: Could). Selama mode urut, filter dinonaktifkan dan semua baris lensa (termasuk draf) ikut diurutkan agar himpunan id sama dengan yang diminta API. Lensa CV tech stack = satu PUT per kelompok yang berubah (berurutan); gagal di tengah -> daftar dimuat ulang, staging kelompok yang gagal dipertahankan; 409 -> tawarkan muat ulang.
+3. Tautan sosial: Naik/Turun lokal; urutan ikut tombol "Simpan tautan" (satu PUT /order sesudah POST/PUT baris, berisi semua id tersimpan) mengikuti UX-2 6.2, bukan tombol "Simpan urutan" terpisah.
+4. Journey: "Masih berlangsung" (checkbox) wajib dipilih bila tanggal selesai kosong (selesai kosong tanpa centang = error klien) agar Present tidak terjadi tak sengaja. Field tersembunyi menurut `kind` (IPK/skripsi untuk non-pendidikan, poin CV untuk pendidikan) **dikirim kosong saat simpan** (bukan dipertahankan), dan dialog ganti jenis menyebutnya. Pratinjau periode memakai format situs "MM/YYYY — MM/YYYY" / "— Present" / pendidikan "YYYY — YYYY" (disusun di klien; FE-1 menentukan format publik final).
+5. Tech stack: seksi Logo disembunyikan untuk "CV saja" (logo tetap terkirim bila ada, `null` untuk baris baru); "Tanpa logo" tidak ditampilkan sebagai opsi. Tempat tampil terkunci hanya pada baris baru dari "Tambah baris khusus CV"; baris lama bisa diubah tempat tampilnya. Toggle di baris daftar hanya Aktif (show_in_cv diubah lewat form); journey punya toggle Aktif dan Di CV.
+6. Prinsip: ubah/tambah inline (disclosure), banyak panel boleh terbuka, prinsip baru = draf; "Atur urutan" dinonaktifkan selama ada panel berubah. Nomor 01.. dari posisi di antara baris aktif.
+7. **Kategori blog tidak dikerjakan** (FE-6c, route `blog/*` tetap placeholder); tombol "Unduh CV" di header lensa CV menunggu FE-10.
+8. Belum diuji di browser dengan login nyata (tanpa alat browser): diuji lewat logika murni (`lib/period.js`, `lib/listing.js`), `collectionService` dengan fetch tiruan (method, URL, header CSRF, body, 409/422), dan render SSR komponen; hook/efek (reorder, toggle, simpan) belum dijalankan di DOM.

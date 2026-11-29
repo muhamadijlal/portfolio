@@ -65,10 +65,6 @@ export const VIEW_SITE_LINK = { href: "/", label: "Lihat di situs" };
 export const PLACEHOLDER_PAGES = [
   { path: "projects/*", title: "Proyek" },
   { path: "blog/*", title: "Blog" },
-  { path: "tech-stack/*", title: "Tech stack" },
-  { path: "journey/*", title: "Perjalanan" },
-  { path: "principles/*", title: "Prinsip kerja" },
-  { path: "media/*", title: "Media" },
   { path: "cv/*", title: "Pengaturan CV" },
 ];
 

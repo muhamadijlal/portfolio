@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/common/Button";
-import { PlusIcon, SOCIAL_ICONS, TrashIcon } from "@/components/common/Icons";
+import { ChevronDownIcon, ChevronUpIcon, PlusIcon, SOCIAL_ICONS, TrashIcon } from "@/components/common/Icons";
 import { SectionLabel } from "@/components/common/SectionLabel";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { FormErrorSummary } from "./FormErrorSummary";
@@ -8,13 +8,17 @@ import { InlineNotice } from "./InlineNotice";
 import { SwitchToggle } from "./SwitchToggle";
 import { TextField } from "./TextField";
 import { createSocialLink, deleteSocialLink, updateSocialLink } from "../services/siteService.js";
+import { saveOrder } from "../services/collectionService.js";
 import { toFormErrors } from "../services/errors.js";
+import { sameIds } from "../lib/listing.js";
 import { notifier } from "../services/notifier.js";
 import { VIEW_SITE_LINK } from "../constants.js";
 import { checkSocialHref, checkText } from "../lib/validation.js";
 
 const KEY_LABEL = { linkedin: "LinkedIn", github: "GitHub", email: "Email" };
 const KEY_PREFIX = { linkedin: "https://", github: "https://", email: "mailto:" };
+const MOVE_BUTTON =
+  "grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-disabled:cursor-not-allowed aria-disabled:border-line aria-disabled:text-dim aria-disabled:hover:border-line";
 const same = (a, b) => a.label === b.label && a.href === b.href && a.isActive === b.isActive;
 
 let cidCounter = 0;
@@ -23,7 +27,8 @@ const toRow = (link) => ({ cid: `s${link.id}`, id: link.id, key: link.key, label
 /**
  * Seksi Tautan sosial. Key hanya linkedin/github/email (yang punya ikon); key tak bisa diubah setelah dibuat.
  * Satu Simpan untuk seluruh seksi: baris baru = POST, baris berubah = PUT; hapus langsung (dengan konfirmasi).
- * Urutan mengikuti urutan dibuat sampai endpoint urut-ulang (BE-5) tersedia, jadi belum ada Naik/Turun.
+ * Urutan: Naik/Turun per baris (staging lokal); saat Simpan, bila urutan berubah, satu PUT /order (BE-5) sesudah
+ * baris dibuat/diubah, berisi semua id tersimpan menurut urutan tampil.
  */
 export function SocialLinksSection({ links, limits, socialKeys, onDirtyChange }) {
   const titleId = useId();
@@ -36,13 +41,37 @@ export function SocialLinksSection({ links, limits, socialKeys, onDirtyChange })
   const [askDelete, setAskDelete] = useState(null);
   const [deleteBusy, setDeleteBusy] = useState(false);
   const [deleteError, setDeleteError] = useState(null);
+  const [orderError, setOrderError] = useState(null);
   const busyRef = useRef(false);
+  const focusAfter = useRef(null);
 
   const savedById = new Map(saved.map((r) => [r.cid, r]));
-  const dirty = rows.length !== saved.length || rows.some((r) => r.id === null || !same(r, savedById.get(r.cid) ?? {}));
+  const orderChanged = !sameIds(
+    rows.filter((r) => r.id !== null).map((r) => r.id),
+    saved.map((r) => r.id),
+  );
+  const dirty = rows.length !== saved.length || orderChanged || rows.some((r) => r.id === null || !same(r, savedById.get(r.cid) ?? {}));
   useEffect(() => {
     onDirtyChange?.("social", dirty);
   }, [dirty, onDirtyChange]);
+
+  useEffect(() => {
+    const target = focusAfter.current;
+    if (!target) return;
+    focusAfter.current = null;
+    document.getElementById(target)?.focus();
+  });
+
+  function move(i, delta) {
+    const j = i + delta;
+    if (j < 0 || j >= rows.length) return;
+    const next = [...rows];
+    [next[i], next[j]] = [next[j], next[i]];
+    focusAfter.current = `social-${delta < 0 ? "up" : "down"}-${next[j].cid}`;
+    notifier.announce(`Tautan ${KEY_LABEL[next[j].key] ?? next[j].key} pindah ke posisi ${j + 1} dari ${rows.length}`);
+    setRows(next);
+    setOrderError(null);
+  }
 
   const available = socialKeys.filter((k) => SOCIAL_ICONS[k] && !rows.some((r) => r.key === k));
   const selectedKey = available.includes(pendingKey) ? pendingKey : (available[0] ?? "");
@@ -86,7 +115,7 @@ export function SocialLinksSection({ links, limits, socialKeys, onDirtyChange })
 
     busyRef.current = true;
     setBusy(true);
-    const nextSaved = [...saved];
+    let nextSaved = [...saved];
     const nextRows = [...rows];
     const errors = {};
     for (let i = 0; i < nextRows.length; i += 1) {
@@ -105,14 +134,30 @@ export function SocialLinksSection({ links, limits, socialKeys, onDirtyChange })
         errors[r.cid] = toFormErrors(err);
       }
     }
+    // Urutan: satu PUT /order berisi semua id tersimpan menurut urutan tampil (BE-5).
+    let orderFailed = null;
+    const desired = nextRows.filter((r) => r.id !== null).map((r) => r.id);
+    if (!sameIds(desired, nextSaved.map((r) => r.id))) {
+      try {
+        await saveOrder("socialLinks", { ids: desired });
+        const byId = new Map(nextSaved.map((r) => [r.id, r]));
+        nextSaved = desired.map((rid) => byId.get(rid));
+      } catch (err) {
+        const { fields, general } = toFormErrors(err);
+        orderFailed = `Urutan tidak tersimpan. ${Object.values(fields).join(" ") || general}`;
+      }
+    }
     setSaved(nextSaved);
     setRows(nextRows);
     setRowErrors(errors);
+    setOrderError(orderFailed);
     busyRef.current = false;
     setBusy(false);
 
     const failed = nextRows.find((r) => errors[r.cid]);
-    if (failed) {
+    if (orderFailed) {
+      setTimeout(() => document.getElementById("social-order-error")?.focus(), 0);
+    } else if (failed) {
       const e = errors[failed.cid];
       const field = Object.keys(e.fields).find((f) => document.getElementById(`field-link-${failed.cid}-${f}`));
       if (field) document.getElementById(`field-link-${failed.cid}-${field}`).focus();
@@ -184,9 +229,11 @@ export function SocialLinksSection({ links, limits, socialKeys, onDirtyChange })
         className="flex flex-col gap-5"
       >
         <FormErrorSummary errors={summary} labels={labels} />
+        {orderError && <InlineNotice id="social-order-error" tabIndex={-1} role="alert" tone="error">{orderError}</InlineNotice>}
         {rows.length === 0 && <p className="text-[14px] text-soft">Belum ada tautan sosial.</p>}
+        {rows.length > 1 && <p className="text-[13px] text-muted">Urutan di sini = urutan tampil di situs. Gunakan Naik/Turun; urutan tersimpan bersama tombol Simpan tautan.</p>}
         <ul className="flex flex-col gap-4">
-          {rows.map((r) => {
+          {rows.map((r, i) => {
             const Icon = SOCIAL_ICONS[r.key];
             const e = rowErrors[r.cid];
             return (
@@ -197,7 +244,29 @@ export function SocialLinksSection({ links, limits, socialKeys, onDirtyChange })
                     <span>{KEY_LABEL[r.key] ?? r.key}</span>
                     <span className="font-mono text-[11px] font-normal text-dim">{r.key}{r.id === null ? " (baru, belum disimpan)" : ""}</span>
                   </p>
-                  <SwitchToggle label={`Aktifkan tautan ${KEY_LABEL[r.key] ?? r.key}`} checked={r.isActive} onChange={(v) => patchRow(r.cid, { isActive: v })} />
+                  <div className="flex items-center gap-2">
+                    <SwitchToggle label={`Aktifkan tautan ${KEY_LABEL[r.key] ?? r.key}`} checked={r.isActive} onChange={(v) => patchRow(r.cid, { isActive: v })} />
+                    <button
+                      type="button"
+                      id={`social-up-${r.cid}`}
+                      aria-label={`Naik: tautan ${KEY_LABEL[r.key] ?? r.key}, posisi ${i + 1} dari ${rows.length}`}
+                      aria-disabled={i === 0 || undefined}
+                      onClick={() => move(i, -1)}
+                      className={MOVE_BUTTON}
+                    >
+                      <ChevronUpIcon />
+                    </button>
+                    <button
+                      type="button"
+                      id={`social-down-${r.cid}`}
+                      aria-label={`Turun: tautan ${KEY_LABEL[r.key] ?? r.key}, posisi ${i + 1} dari ${rows.length}`}
+                      aria-disabled={i === rows.length - 1 || undefined}
+                      onClick={() => move(i, 1)}
+                      className={MOVE_BUTTON}
+                    >
+                      <ChevronDownIcon />
+                    </button>
+                  </div>
                 </div>
                 {e?.general && <InlineNotice role="alert" tone="error">{e.general}</InlineNotice>}
                 <div className="grid gap-4 sm:grid-cols-[1fr_2fr]">
