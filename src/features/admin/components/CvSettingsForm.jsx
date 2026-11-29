@@ -2,14 +2,16 @@ import { useCallback, useState } from "react";
 import { Button } from "@/components/common/Button";
 import { CvContactSection } from "./CvContactSection";
 import { InlineNotice } from "./InlineNotice";
-import { SectionLabel } from "@/components/common/SectionLabel";
+import { CvDownloadCards } from "./CvDownloadCards";
 import { UnsavedGuard } from "./UnsavedGuard";
 import { useCvSettings } from "../hooks/useCvSettings.js";
 
-/** Isi halaman Pengaturan CV (FE-9). Tombol unduh CV menyusul di FE-10 (menunggu BE-10b). */
+/** Isi halaman Pengaturan CV (FE-9) dan unduh CV publik/lengkap (FE-10). */
 export function CvSettingsForm() {
   const { status, data, error, reload } = useCvSettings();
   const [dirtyMap, setDirtyMap] = useState({});
+  const [phoneSaved, setHasPhone] = useState(null); // null = ikut data yang dimuat; boolean = setelah simpan
+  const hasPhone = phoneSaved ?? Boolean(data?.phone);
   const onDirtyChange = useCallback((name, dirty) => {
     setDirtyMap((m) => (m[name] === dirty ? m : { ...m, [name]: dirty }));
   }, []);
@@ -29,13 +31,8 @@ export function CvSettingsForm() {
   return (
     <div className="flex max-w-3xl flex-col gap-8">
       <UnsavedGuard dirty={Object.values(dirtyMap).some(Boolean)} />
-      <CvContactSection settings={data} onDirtyChange={onDirtyChange} />
-      {/* Slot unduhan CV (publik dan lengkap): diisi FE-10 setelah BE-10b. Sengaja tanpa tautan aktif. */}
-      <section aria-labelledby="cv-download-title" className="bg-card border-line flex flex-col gap-2 rounded-2xl border p-5 sm:p-7">
-        <SectionLabel>Hasilkan CV</SectionLabel>
-        <h2 id="cv-download-title" className="text-xl font-medium tracking-[-0.03em] sm:text-2xl">Unduh CV</h2>
-        <p className="text-[14px] leading-6 text-muted">Tombol unduh CV publik dan CV lengkap akan tersedia di sini setelah pembuatan CV siap.</p>
-      </section>
+      <CvContactSection settings={data} onDirtyChange={onDirtyChange} onPhoneSaved={setHasPhone} />
+      <CvDownloadCards hasPhone={hasPhone} />
     </div>
   );
 }

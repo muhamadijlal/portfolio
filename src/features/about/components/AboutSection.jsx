@@ -1,11 +1,10 @@
-import { SITE } from "@/constants/site";
 import { Container } from "@/components/layout/Container";
-import { Button } from "@/components/common/Button";
 import { SectionLabel } from "@/components/common/SectionLabel";
 import { DataState } from "@/components/common/DataState";
 import { useAsyncData } from "@/hooks/useAsyncData";
 import { getAbout } from "@/services/contentService";
 import { cn } from "@/lib/utils";
+import { CvDownload } from "./CvDownload";
 
 /**
  * Pecah teks bertanda **tebal** menjadi daftar kata: [{ word, isBold }].
@@ -66,9 +65,7 @@ export function AboutSection() {
             ))}
           </p>
         </DataState>
-        <Button href={SITE.CV_URL} download="Muhamad-Haidar-Ijlal-CV.pdf" variant="outline" className="reveal self-start">
-          Download CV ↓
-        </Button>
+        <CvDownload />
       </div>
     </Container>
   );

@@ -18,7 +18,7 @@ function pick(source, fields) {
  *   validate: (values: Record<string, any>) => Record<string, string>,
  *   save: (changes: Record<string, any>) => Promise<Record<string, any>>,
  *   onDirtyChange?: (name: string, dirty: boolean) => void,
- *   onSaved?: () => void,
+ *   onSaved?: (saved: Record<string, any>) => void,
  * }} options
  */
 export function useSectionForm({ name, fields, source, validate, save, onDirtyChange, onSaved }) {
@@ -76,7 +76,7 @@ export function useSectionForm({ name, fields, source, validate, save, onDirtyCh
       const next = pick(result, fields);
       setSaved(next);
       setValues(next);
-      onSaved?.();
+      onSaved?.(next);
     } catch (err) {
       const { fields: fieldErrors, general: message } = toFormErrors(err);
       const { _: sectionError, ...perField } = fieldErrors;

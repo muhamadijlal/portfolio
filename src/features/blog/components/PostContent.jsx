@@ -1,5 +1,11 @@
+import { lazy, Suspense } from "react";
 import { ImageFrame } from "@/components/common/ImageFrame";
 import { resolveAssetUrl } from "@/lib/assetUrl";
+
+// Highlighter dimuat lazy: hanya diunduh bila artikel punya blok code berbahasa yang didukung.
+const CodeHighlight = lazy(() => import("./CodeHighlight"));
+const HIGHLIGHT_LANGS = new Set(["bash", "js", "jsx", "json", "http", "nginx", "sql", "yaml", "html", "css"]);
+const LANG_ALIAS = { js: "javascript", html: "markup" };
 
 /** Ubah `kode` di dalam teks menjadi elemen <code>. */
 function InlineText({ text }) {
@@ -35,7 +41,15 @@ const BLOCKS = {
   code: ({ lang, code }) => (
     <figure className="overflow-hidden rounded-xl border border-line bg-card">
       {lang && <figcaption className="border-b border-line px-5 py-2.5 font-mono text-[11px] text-dim">{lang}</figcaption>}
-      <pre className="overflow-x-auto p-5 font-mono text-[13px] leading-6 text-soft"><code>{code}</code></pre>
+      <pre className="overflow-x-auto p-5 font-mono text-[13px] leading-6 text-soft">
+        {HIGHLIGHT_LANGS.has(lang) ? (
+          <Suspense fallback={<code>{code}</code>}>
+            <CodeHighlight lang={LANG_ALIAS[lang] ?? lang} code={code} />
+          </Suspense>
+        ) : (
+          <code>{code}</code>
+        )}
+      </pre>
     </figure>
   ),
   quote: ({ text }) => (

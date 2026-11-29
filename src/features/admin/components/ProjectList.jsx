@@ -7,6 +7,7 @@ import { AdminList } from "./AdminList";
 import { AdminPageHeader } from "./AdminPageHeader";
 import { Badge } from "./Badge";
 import { ConfirmDialog } from "./ConfirmDialog";
+import { CvDownloadButton } from "./CvDownloadButton";
 import { InlineNotice } from "./InlineNotice";
 import { LoadState } from "./LoadState";
 import { ReorderBar } from "./ReorderBar";
@@ -163,7 +164,12 @@ export function ProjectList() {
           <FilterChips label="Status" items={STATUS_ITEMS.map((i) => ({ ...i, count: statusCounts[i.id] }))} activeId={statusFilter} onSelect={(id) => setParam("status", id, "all")} />
         </div>
         {reorder.active && <p className="text-[13px] text-muted">Filter dinonaktifkan selama mode urut; semua proyek pada lensa ini (termasuk draf) ikut diurutkan.</p>}
-        {lens === "cv" && !reorder.active && <p className="text-[13px] text-muted">Urutan di sini adalah urutan di CV, per bagian.</p>}
+        {lens === "cv" && !reorder.active && (
+          <div className="flex flex-wrap items-start gap-x-4 gap-y-2">
+            <CvDownloadButton />
+            <p className="text-[13px] text-muted">Urutan di sini adalah urutan di CV, per bagian.</p>
+          </div>
+        )}
         {lens === "site" && !reorder.active && <p className="text-[13px] text-muted">Urutan di sini adalah urutan di situs publik.</p>}
 
         {reorder.active && <ReorderBar reorder={reorder} busy={orderSave.saving} error={orderSave.error} onSave={orderSave.save} onReload={orderSave.onReload} />}

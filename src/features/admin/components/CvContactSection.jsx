@@ -26,13 +26,16 @@ const toPayload = (changes) =>
 const hasControl = (s) => /\p{Cc}/u.test(s);
 
 /** Seksi "Kontak & ringkasan" (UX-2 10.1): satu form, satu Simpan, satu PATCH berisi field yang berubah. */
-export function CvContactSection({ settings, onDirtyChange }) {
+export function CvContactSection({ settings, onDirtyChange, onPhoneSaved }) {
   const form = useSectionForm({
     name: "cvContact",
     fields: FIELDS,
     source: toCvForm(settings),
     onDirtyChange,
-    onSaved: () => notifier.toast("Pengaturan CV disimpan"),
+    onSaved: (saved) => {
+      notifier.toast("Pengaturan CV disimpan");
+      onPhoneSaved?.(Boolean(saved.phone)); // hanya status terisi/kosong; nomornya tidak disalin ke tempat lain
+    },
     validate(v) {
       const e = {};
       const put = (key, msg) => {

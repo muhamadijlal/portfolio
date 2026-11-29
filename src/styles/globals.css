@@ -175,3 +175,24 @@
     translate: 0 -0.16em;
   }
 }
+
+/* Syntax highlighting blok code (prism-react-renderer): monokrom, memakai token tema sehingga ikut light/dark. */
+.token.comment,
+.token.prolog,
+.token.doctype { color: var(--color-muted); font-style: italic; }
+.token.punctuation,
+.token.operator { color: var(--color-muted); }
+.token.string,
+.token.attr-value,
+.token.number,
+.token.boolean,
+.token.function,
+.token.class-name,
+.token.variable,
+.token.url,
+.token.property { color: var(--color-ink); }
+.token.keyword,
+.token.tag,
+.token.selector,
+.token.important,
+.token.atrule { color: var(--color-ink); font-weight: 600; }
