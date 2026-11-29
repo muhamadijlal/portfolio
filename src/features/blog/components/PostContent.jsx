@@ -1,3 +1,6 @@
+import { ImageFrame } from "@/components/common/ImageFrame";
+import { resolveAssetUrl } from "@/lib/assetUrl";
+
 /** Ubah `kode` di dalam teks menjadi elemen <code>. */
 function InlineText({ text }) {
   return text.split(/(`[^`]+`)/).map((part, i) =>
@@ -13,15 +16,16 @@ function InlineText({ text }) {
 
 const BLOCKS = {
   p: ({ text }) => (
-    <p className="text-[17px] leading-[1.85] text-soft">
+    <p className="text-[17px] leading-[1.85] whitespace-pre-line text-soft">
       <InlineText text={text} />
     </p>
   ),
   h2: ({ text }) => <h2 className="mt-8 text-[clamp(24px,2.4vw,32px)] leading-tight font-medium tracking-[-0.03em] text-ink">{text}</h2>,
+  h3: ({ text }) => <h3 className="mt-4 text-[clamp(19px,1.8vw,24px)] leading-snug font-medium tracking-[-0.02em] text-ink">{text}</h3>,
   list: ({ items }) => (
     <ul className="flex flex-col gap-3 text-[17px] leading-[1.7] text-soft">
-      {items.map((item) => (
-        <li key={item} className="flex gap-4">
+      {items.map((item, i) => (
+        <li key={i} className="flex gap-4">
           <span className="mt-[0.8em] h-px w-4 shrink-0 bg-dim" aria-hidden="true" />
           <span><InlineText text={item} /></span>
         </li>
@@ -35,19 +39,33 @@ const BLOCKS = {
     </figure>
   ),
   quote: ({ text }) => (
-    <blockquote className="my-4 border-l border-ink pl-6 text-[clamp(22px,2.4vw,30px)] leading-[1.35] font-light tracking-[-0.02em] text-ink">
+    <blockquote className="my-4 whitespace-pre-line border-l border-ink pl-6 text-[clamp(22px,2.4vw,30px)] leading-[1.35] font-light tracking-[-0.02em] text-ink">
       {text}
     </blockquote>
   ),
+  image: ({ src, alt, caption }) => (
+    <figure className="flex flex-col gap-3">
+      <ImageFrame src={resolveAssetUrl(src)} alt={alt} label={alt} zoomOnHover={false} imgClassName="object-contain" className="aspect-[16/9] w-full rounded-xl border border-line" />
+      {caption && <figcaption className="text-[13px] leading-6 text-muted">{caption}</figcaption>}
+    </figure>
+  ),
 };
 
-/** Render isi artikel dari daftar blok (lihat src/data/blogContent.js). */
+/**
+ * Render isi artikel dari daftar blok. Tujuh tipe: p, h2, h3, list, code, quote, image (lihat src/data/blogContent.js).
+ * Isi blok selalu dirender sebagai teks React (tanpa dangerouslySetInnerHTML). Tipe tak dikenal dilewati secara
+ * konsisten (server menolak tipe di luar daftar ini); di mode dev diberi peringatan agar tidak hilang diam-diam.
+ */
 export function PostContent({ blocks }) {
   return (
     <article className="mx-auto flex w-full max-w-[680px] flex-col gap-6">
       {blocks.map((block, i) => {
         const Block = BLOCKS[block.type];
-        return Block ? <Block key={i} {...block} /> : null;
+        if (!Block) {
+          if (import.meta.env.DEV) console.warn(`PostContent: tipe blok tidak dikenal "${block.type}" (blok ${i + 1}) dilewati`);
+          return null;
+        }
+        return <Block key={i} {...block} />;
       })}
     </article>
   );

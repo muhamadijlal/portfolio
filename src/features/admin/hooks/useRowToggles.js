@@ -23,7 +23,12 @@ export function useRowToggles({ entity, replaceItem, nameOf }) {
     try {
       const updated = await toggleItem(entity, row.id, patch);
       replaceItem(updated);
-      const label = "isActive" in patch ? (patch.isActive ? "diaktifkan" : "dinonaktifkan") : patch.showInCv ? "dimasukkan ke CV" : "dikeluarkan dari CV";
+      const label =
+        "isActive" in patch
+          ? patch.isActive ? "diaktifkan" : "dinonaktifkan"
+          : "isFeatured" in patch
+            ? patch.isFeatured ? "ditandai unggulan" : "tidak lagi unggulan"
+            : patch.showInCv ? "dimasukkan ke CV" : "dikeluarkan dari CV";
       notifier.announce(`${nameOf(row)} ${label}`);
       if ("isActive" in patch) notifier.toast(`${nameOf(row)} ${label}`, { link: VIEW_SITE_LINK });
     } catch (err) {

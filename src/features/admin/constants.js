@@ -63,8 +63,6 @@ export const VIEW_SITE_LINK = { href: "/", label: "Lihat di situs" };
 
 /** Halaman entitas yang belum dikerjakan (placeholder "segera"): path route -> judul. */
 export const PLACEHOLDER_PAGES = [
-  { path: "projects/*", title: "Proyek" },
-  { path: "blog/*", title: "Blog" },
   { path: "cv/*", title: "Pengaturan CV" },
 ];
 

@@ -9,7 +9,12 @@ import TechStackFormPage from "./TechStackFormPage";
 import JourneyPage from "./JourneyPage";
 import JourneyFormPage from "./JourneyFormPage";
 import PrinciplesPage from "./PrinciplesPage";
+import BlogCategoriesPage from "./BlogCategoriesPage";
+import BlogPage from "./BlogPage";
+import BlogPostFormPage from "./BlogPostFormPage";
 import MediaPage from "./MediaPage";
+import ProjectsPage from "./ProjectsPage";
+import ProjectFormPage from "./ProjectFormPage";
 
 /**
  * Seluruh /admin/* (di-lazy-load dari router). Hanya menyusun rute: login di luar layout admin, sisanya di
@@ -35,7 +40,14 @@ export default function AdminApp() {
             <Route path="journey/new" element={<JourneyFormPage />} />
             <Route path="journey/:id" element={<JourneyFormPage />} />
             <Route path="principles" element={<PrinciplesPage />} />
+            <Route path="blog" element={<BlogPage />} />
+            <Route path="blog/new" element={<BlogPostFormPage />} />
+            <Route path="blog/categories" element={<BlogCategoriesPage />} />
+            <Route path="blog/:id" element={<BlogPostFormPage />} />
             <Route path="media" element={<MediaPage />} />
+            <Route path="projects" element={<ProjectsPage />} />
+            <Route path="projects/new" element={<ProjectFormPage />} />
+            <Route path="projects/:id" element={<ProjectFormPage />} />
             {PLACEHOLDER_PAGES.map((p) => (
               <Route key={p.path} path={p.path} element={<ComingSoon title={p.title} />} />
             ))}

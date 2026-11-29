@@ -5,6 +5,8 @@ import { api } from "./apiClient.js";
  * bagian "Admin: CRUD konten situs" dan "Urut-ulang & toggle (BE-5)". Semua mengembalikan `data` atau melempar ApiError.
  */
 export const ENTITY_PATH = {
+  projects: "/api/admin/projects",
+  blogPosts: "/api/admin/blog-posts",
   techStack: "/api/admin/tech-stack",
   journey: "/api/admin/journey",
   principles: "/api/admin/principles",

@@ -759,3 +759,27 @@ Keputusan otomatis:
 6. Prinsip: ubah/tambah inline (disclosure), banyak panel boleh terbuka, prinsip baru = draf; "Atur urutan" dinonaktifkan selama ada panel berubah. Nomor 01.. dari posisi di antara baris aktif.
 7. **Kategori blog tidak dikerjakan** (FE-6c, route `blog/*` tetap placeholder); tombol "Unduh CV" di header lensa CV menunggu FE-10.
 8. Belum diuji di browser dengan login nyata (tanpa alat browser): diuji lewat logika murni (`lib/period.js`, `lib/listing.js`), `collectionService` dengan fetch tiruan (method, URL, header CSRF, body, 409/422), dan render SSR komponen; hook/efek (reorder, toggle, simpan) belum dijalankan di DOM.
+
+### FE-6c (2026-11-29) — selesai, build sukses (chunk `AdminApp` 120,04 kB, gzip 32,44; chunk utama tetap 437,98 kB); commit bersama FE-5
+1. Service/hook kategori sendiri (`blogCategoryService.js`, state lokal), tidak lewat `collectionService`, agar tak bentrok dengan FE-5. Route `blog/categories`; `blog/*` lain tetap placeholder (FE-6).
+2. Tambah/ubah lewat panel inline yang sama; slug mengikuti nama sampai diedit manual (baris lama: hanya bila slug = `slugify(nama)`).
+3. Tombol hapus nonaktif bila `postCount>0` dengan penjelasan + tautan `/admin/blog?categoryId=N` (aktif setelah FE-6); 409 server tetap ditangani. Dialog hapus tanpa opsi "Nonaktifkan saja" (kategori tak punya status aktif). Daftar urut nama (`localeCompare("id")`).
+
+### FE-5 (2026-11-29) — proyek admin selesai, `npm run build` sukses tanpa peringatan baru
+Rute `projects` (+`new`, `new?mode=cv`, `:id`); placeholder `projects/*` dihapus. Chunk `AdminApp` 149,81 kB (gzip 40,47) bersama FE-6c; chunk utama 438,59 kB.
+Keputusan otomatis:
+1. Pola sama dengan tech stack: `ProjectList` (AdminList + useReorder/useOrderSave/useRowToggles), `ProjectForm` (useItemForm). Logika murni di `lib/projects.js`. Reorder lensa CV = satu PUT per `cvSection` yang berubah; lensa Keduanya tidak bisa diurut.
+2. Toggle di baris: Aktif, Unggulan (hanya baris situs), Di CV (hanya baris situs). Baris CV-saja hanya punya Aktif. `useRowToggles` diberi label untuk `isFeatured`.
+3. Slug disarankan dari judul sampai disentuh; terkunci (readOnly + penjelasan) selama status TERSIMPAN Aktif. Baris baru "CV saja": slug/kategori/tipe/tahun/ringkasan/stack/tampilan/gambar/detail tidak dirender dan tidak diisi; `type` awal kosong (wajib dipilih untuk situs). Field tersembunyi tetap dikirim (PUT penuh), kecuali `isFeatured` dipaksa false tanpa situs.
+4. `cvTitle` terisi dari judul saat CV dipilih dan masih kosong. Stack = `TagInput` baru, tautan = `LinkListField` baru (field server `href`, bukan `url`). Tone = kotak gradient `ImageFrame` + nama; tipe/ukuran/bagian CV = `RadioOptions`.
+5. Pratinjau kartu = `ProjectCardPreview` (admin) yang menyalin markup `ProjectCard`: komponen publik memakai path `/images/projects/<slug>.jpg`, `<Link>` ke situs, dan `reveal-image`, sehingga tidak bisa dipakai tanpa mengubahnya. Pratinjau butir CV memakai aturan pemisah UX-4 (perkiraan).
+6. Belum dikerjakan: pratinjau pasangan sm/lg di daftar (UX-2 4.3, Could). Slug 409 tampil sebagai pesan umum di atas form (bukan di bawah field).
+
+### FE-6 (2026-11-29) — selesai, build sukses (chunk `AdminApp` 177,05 kB gzip 47,37 termasuk FE-5/FE-6c; chunk utama 438,62 kB — naik dari `PostContent`/`assetUrl`)
+1. `PostContent` publik: tambah `h3` dan `image` (URL `/uploads/...` → absolut via `lib/assetUrl.js`; alt wajib; figcaption); tipe tak dikenal dilewati (`console.warn` di dev); kode dan tag HTML mentah di-escape. Markup 3 artikel mock identik dengan sebelumnya, kecuali kelas `whitespace-pre-line` pada `p`/`quote` (mock tanpa baris baru → tampilan sama).
+2. Gambar blok: `ImageFrame` 16:9 `object-contain` (letterbox untuk non-16:9). Cover tanpa alt (API tak menyediakan); alt pratinjau = judul.
+3. Editor blok: Urungkan lokal 8 detik; satu error 422 yang diperbaiki menghapus semua error `content.*` (validasi klien menampilkannya lagi saat Simpan); tab Edit/Pratinjau memakai `FilterChips`; Simpan dari Pratinjau pindah ke Edit; Simpan diblokir selama unggahan.
+4. Konflik slug 409 tampil umum di atas form (FE-5 dan FE-6 sama) — perbaikan kecil terbuka: petakan 409 ke field slug.
+5. Belum diuji di browser dengan login/API nyata; hook dan efek hanya lolos build/fetch tiruan.
+
+### FE-5 — lihat bagian FE-5 yang ditulis agent; ringkas: `ProjectCardPreview` meniru markup `ProjectCard` (komponen publik tak diubah); pratinjau pasangan sm/lg (Could) belum.
