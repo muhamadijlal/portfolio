@@ -737,3 +737,6 @@ Bundle: chunk `AdminApp` 24,47 → 52,24 kB (gzip 7,74 → 15,07); chunk utama 4
 5. Tautan sosial: key hanya yang punya ikon (linkedin/github/email) dan belum dipakai; PUT tidak mengirim `key`; menonaktifkan tautan yang tampil meminta konfirmasi; hapus = dialog, langsung ke server. **Belum ada Naik/Turun** untuk tautan: API belum punya urut-ulang (BE-5); tambahkan setelah BE-5.
 6. Potret tidak dikerjakan (milik FE-7/Media). Tanpa `phone`/`cv_*`.
 7. Belum diuji: klik/visual di browser dan simpan nyata (tanpa alat browser dan tanpa login); diuji lewat fetch tiruan (bentuk request, error 422, cache meta), logika murni, dan render SSR komponen. Perlu dicoba sekali oleh pemilik.
+
+### FE-3 ringkasan (2026-11-29) — selesai, build sukses; detail di bagian FE-3 yang ditulis agent di atas
+Chunk `AdminApp` 24,47 → 52,24 kB (gzip 15,07); chunk utama 437,12 → 437,76 kB (+0,64 dari modul `Icons` bersama); CSS 54,13 → 56,07 kB. Seksi Simpan sendiri-sendiri, satu `UnsavedGuard` per halaman, batas panjang dibaca dari `/api/admin/meta`. Naik/Turun tautan sosial ditunda (BE-5 sudah ada → ditambahkan di FE-4). Belum diuji di browser dengan login nyata; wording UI = usulan.
