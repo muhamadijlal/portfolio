@@ -798,3 +798,9 @@ Keputusan otomatis:
 4. Pemeriksaan kebocoran lulus (telepon/kolom CV tak ada di respons publik). Validator `seed/validate-cv-data.js` kini menerima status `DRAF` atau `DISETUJUI`.
 5. Terbuka untuk PM-3: titik akhir thesis; `cv_location` "Karawang, Jawa Barat" vs "West Java" pada entri.
 **Syarat hapus `src/data/*` (FE-8): DB-4 sudah lulus** — masih butuh FE-1 dan PM-3.
+
+### BE-9 (2026-11-29) — selesai (`buildCvData({variant})`, `src/services/cv.service.js`, `src/repositories/cv.repository.js`; 173 tes lulus)
+1. Field wajib kosong → `AppError(409,'CV_INCOMPLETE',…,{fields})`; `variant` tak valid → 400. Varian publik tidak membaca `phone` dari DB (select eksplisit), kuncinya tak ada; varian full menyertakannya bila terisi. Tautan GitHub hanya bila social link `github` aktif dan `https`.
+2. Pendidikan dengan `end_date` null → "YYYY – Present". Item Earlier = `cv_title` (atau "cv_title: cv_description" bila ada deskripsi). Tanggal dibaca dengan getter UTC (`@db.Date`). Skill: grup berurutan Backend/Frontend/Database/Tools, baris tanpa `cv_row_text` dilewati.
+3. CV menampilkan sertifikasi "BPPTIK Kominfo | Bekasi" (lokasi DB "Bekasi", Q54).
+4. Dua tes yang gagal setelah seed CV diperbaiki: tes journey memakai judul sertifikasi PM-2; `npm test` sekarang `--test-concurrency=1` karena tes DB berbagi database (kegagalan acak dari tes paralel).
