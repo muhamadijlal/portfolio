@@ -64,7 +64,7 @@ export function AboutSection() {
             </span>
           ))}
         </p>
-        <Button href={SITE.CV_URL} variant="outline" className="reveal self-start">
+        <Button href={SITE.CV_URL} download="Muhamad-Haidar-Ijlal-CV.pdf" variant="outline" className="reveal self-start">
           Download CV ↓
         </Button>
       </div>

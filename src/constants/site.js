@@ -3,10 +3,10 @@ export const SITE = {
   BRAND: "Haidar",
   FULL_NAME: "Muhamad Haidar Ijlal",
   ROLE: "Fullstack Web Developer",
-  ROLES: ["Fullstack Developer", "Web & API", "Indonesia"],
-  LOCATION: "Indonesia",
+  ROLES: ["Fullstack Developer", "Laravel · React · Node.js", "Karawang, Indonesia"],
+  LOCATION: "Karawang, Indonesia",
   EMAIL: "m.haidarijl@gmail.com",
-  CV_URL: "#", // TODO: taruh CV di /public lalu isi path-nya
+  CV_URL: "/cv/Muhamad-Haidar-Ijlal-CV.pdf", // file PDF di public/cv — ganti file ini kalau CV diperbarui
   PORTRAIT: "/images/portrait.jpg", // dipakai di dark mode (latar gelap)
   PORTRAIT_LIGHT: "/images/portrait-light.jpg", // dipakai di light mode (latar terang)
   SOCIALS: [
