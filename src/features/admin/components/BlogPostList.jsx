@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { FilterChips } from "@/components/common/FilterChips";
 import { PlusIcon } from "@/components/common/Icons";
 import { formatDate } from "@/lib/formatDate";
@@ -92,12 +92,12 @@ export function BlogPostList() {
       {header}
       <div className="flex flex-col gap-5">
         <div className="flex flex-wrap gap-2">
-          <Button to={`${ADMIN_ROUTES.BLOG}/new`} className="min-h-11"><PlusIcon size={14} /> Tulis artikel</Button>
-          <Button to={ADMIN_ROUTES.BLOG_CATEGORIES} variant="outline" className="min-h-11">Kelola kategori</Button>
+          <AdminButton to={`${ADMIN_ROUTES.BLOG}/new`}><PlusIcon size={14} /> Tulis artikel</AdminButton>
+          <AdminButton to={ADMIN_ROUTES.BLOG_CATEGORIES} variant="outline">Kelola kategori</AdminButton>
         </div>
         <div className="flex flex-col gap-3">
-          <FilterChips label="Kategori" items={catItems} activeId={categoryId === null ? "all" : String(categoryId)} onSelect={(id) => setParam("categoryId", id)} />
-          <FilterChips label="Status" items={STATUS_ITEMS.map((i) => ({ ...i, count: statusCounts[i.id] }))} activeId={statusFilter} onSelect={(id) => setParam("status", id)} />
+          <FilterChips size="adm" label="Kategori" items={catItems} activeId={categoryId === null ? "all" : String(categoryId)} onSelect={(id) => setParam("categoryId", id)} />
+          <FilterChips size="adm" label="Status" items={STATUS_ITEMS.map((i) => ({ ...i, count: statusCounts[i.id] }))} activeId={statusFilter} onSelect={(id) => setParam("status", id)} />
         </div>
         {items.length === 0 ? (
           <InlineNotice>Belum ada tulisan. Mulai dengan Tulis artikel.</InlineNotice>

@@ -1,5 +1,5 @@
 import { useId, useLayoutEffect, useRef, useState } from "react";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { InlineNotice } from "./InlineNotice";
 import { TextAreaField } from "./TextAreaField";
 import { hasUnpairedMarkers, isSelectionBold, parseBold, toggleBold } from "../lib/boldText.js";
@@ -62,9 +62,9 @@ export function BoldTextField({ name, label, value, onChange, error, max, rows =
         }}
       >
         <div className="flex flex-wrap items-center gap-3">
-          <Button size="sm" variant="outline" className="min-h-11 font-bold" aria-pressed={pressed} onClick={applyBold}>
+          <AdminButton variant="outline" className="font-bold" aria-pressed={pressed} onClick={applyBold}>
             Tebal
-          </Button>
+          </AdminButton>
           <span className="text-[13px] text-muted">Pilih kata lalu tekan Tebal (atau Ctrl/Cmd+B).</span>
         </div>
       </TextAreaField>

@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { AboutTextSection } from "./AboutTextSection";
 import { HeroBioSection } from "./HeroBioSection";
 import { IdentitySection } from "./IdentitySection";
@@ -26,7 +26,7 @@ export function SiteSettingsForm() {
     return (
       <div className="flex max-w-xl flex-col items-start gap-4">
         <InlineNotice role="alert" tone="error">Pengaturan situs gagal dimuat. {error}</InlineNotice>
-        <Button variant="outline" className="min-h-11" onClick={reload}>Coba lagi</Button>
+        <AdminButton variant="outline" onClick={reload}>Coba lagi</AdminButton>
       </div>
     );
   }

@@ -1,4 +1,4 @@
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { InlineNotice } from "./InlineNotice";
 
 /** State memuat/gagal/tidak ditemukan untuk halaman koleksi dan form. Mengembalikan null bila siap. */
@@ -9,7 +9,7 @@ export function LoadState({ status, error, what, onRetry }) {
     return (
       <div className="flex max-w-xl flex-col items-start gap-4">
         <InlineNotice role="alert" tone="error">Gagal memuat {what}. {error}</InlineNotice>
-        <Button variant="outline" className="min-h-11" onClick={onRetry}>Coba lagi</Button>
+        <AdminButton variant="outline" onClick={onRetry}>Coba lagi</AdminButton>
       </div>
     );
   }

@@ -13,7 +13,7 @@ export function RowTitleLink({ to, children }) {
 /** Tautan "Ubah" tambahan untuk target sentuh; duplikat visual dari judul, jadi tidak ikut urutan Tab/pembaca layar. */
 export function RowEditLink({ to }) {
   return (
-    <Link to={to} aria-hidden="true" tabIndex={-1} className="border-line-strong hover:border-ink inline-flex min-h-11 items-center rounded-full border px-4 text-[13px] text-ink">
+    <Link to={to} aria-hidden="true" tabIndex={-1} className="border-line-strong hover:border-ink inline-flex min-h-11 sm:min-h-8 items-center rounded-full border px-4 sm:px-3 text-[13px] text-ink">
       Ubah
     </Link>
   );

@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { InlineNotice } from "./InlineNotice";
 import { PortraitSlot } from "./PortraitSlot";
 import { UnsavedGuard } from "./UnsavedGuard";
@@ -18,7 +18,7 @@ export function MediaForm() {
     return (
       <div className="flex max-w-xl flex-col items-start gap-4">
         <InlineNotice role="alert" tone="error">Media gagal dimuat. {error}</InlineNotice>
-        <Button variant="outline" className="min-h-11" onClick={reload}>Coba lagi</Button>
+        <AdminButton variant="outline" onClick={reload}>Coba lagi</AdminButton>
       </div>
     );
   }

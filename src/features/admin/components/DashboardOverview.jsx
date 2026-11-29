@@ -1,4 +1,4 @@
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { SectionLabel } from "@/components/common/SectionLabel";
 import { PlusIcon } from "@/components/common/Icons";
 import { SHORTCUTS } from "../constants.js";
@@ -18,7 +18,7 @@ export function DashboardOverview() {
         <ul className="flex flex-wrap gap-3">
           {SHORTCUTS.map((s) => (
             <li key={s.to}>
-              <Button to={s.to} variant="outline" className="min-h-11"><PlusIcon size={14} /> {s.label}</Button>
+              <AdminButton to={s.to} variant="outline"><PlusIcon size={14} /> {s.label}</AdminButton>
             </li>
           ))}
         </ul>

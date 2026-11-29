@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { LockIcon } from "@/components/common/Icons";
 import { SectionLabel } from "@/components/common/SectionLabel";
 import { useCvDownload } from "@/hooks/useCvDownload";
@@ -65,9 +65,9 @@ export function CvDownloadCards({ hasPhone }) {
             <h3 className="text-[16px] font-medium">Unduh CV publik</h3>
             <p className="mt-1 text-[14px] leading-6 text-muted">Sama seperti yang diunduh pengunjung. Tanpa nomor telepon.</p>
           </div>
-          <Button className="min-h-11" aria-busy={pub.status === "loading" || undefined} aria-describedby="cv-public-status" onClick={pub.start}>
+          <AdminButton aria-busy={pub.status === "loading" || undefined} aria-describedby="cv-public-status" onClick={pub.start}>
             {pub.status === "loading" ? "Membuat CV…" : "Unduh CV publik"}
-          </Button>
+          </AdminButton>
         </div>
         <CvDownloadStatus id="cv-public-status" state={pub} />
       </div>
@@ -80,16 +80,15 @@ export function CvDownloadCards({ hasPhone }) {
             </h3>
             <p className="mt-1 text-[14px] leading-6 text-muted">Berisi nomor telepon. Jangan dibagikan atau diunggah ke tempat publik.</p>
           </div>
-          <Button
+          <AdminButton
             variant="outline"
-            className="min-h-11"
             aria-busy={full.status === "loading" || undefined}
             aria-disabled={fullBlocked || undefined}
             aria-describedby={fullBlocked ? "cv-full-hint" : "cv-full-status"}
             onClick={() => !fullBlocked && full.start()}
           >
             <LockIcon size={14} /> {full.status === "loading" ? "Membuat CV…" : "Unduh CV lengkap"}
-          </Button>
+          </AdminButton>
         </div>
         {fullBlocked && <p id="cv-full-hint" className="text-[13px] text-muted">Isi nomor telepon dulu; tanpa nomor, CV lengkap sama dengan CV publik.</p>}
         <CvDownloadStatus id="cv-full-status" state={full} />

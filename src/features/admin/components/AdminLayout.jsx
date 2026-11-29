@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { CloseIcon, MenuIcon } from "@/components/common/Icons";
 import { ADMIN_ROUTES } from "../constants.js";
 import { Dialog } from "./Dialog";
@@ -36,7 +36,7 @@ export function AdminLayout() {
   }, []);
 
   return (
-    <div className="min-h-dvh bg-bg text-ink lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+    <div data-admin className="min-h-dvh bg-bg text-ink lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
       <a
         href="#admin-main"
         className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-bg"
@@ -61,7 +61,7 @@ export function AdminLayout() {
             <MenuIcon />
           </button>
           <Link to={ADMIN_ROUTES.ROOT} className="text-[15px] font-medium">Admin</Link>
-          <Button href="/" target="_blank" rel="noreferrer" variant="outline" size="sm" className="min-h-11">Lihat situs</Button>
+          <AdminButton href="/" target="_blank" rel="noreferrer" variant="outline">Lihat situs</AdminButton>
         </div>
 
         <main id="admin-main" ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-5xl px-4 py-8 focus:outline-none lg:px-8 lg:py-10">

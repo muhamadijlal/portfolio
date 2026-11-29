@@ -11,7 +11,7 @@ export function SwitchToggle({ checked, onChange, label, onText = "Aktif", offTe
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className="inline-flex min-h-11 items-center gap-2.5 rounded-full pr-1 text-[13px] text-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:text-dim"
+      className="inline-flex min-h-11 sm:min-h-9 items-center gap-2.5 rounded-full pr-1 text-[13px] text-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:cursor-not-allowed disabled:text-dim"
     >
       <span className={cn("relative h-6 w-10 shrink-0 rounded-full border transition-colors duration-150", checked ? "border-ink bg-ink" : "border-line-strong bg-bg")}>
         <span className={cn("absolute top-0.5 size-4 rounded-full transition-[left] duration-150", checked ? "left-[1.125rem] bg-bg" : "left-0.5 bg-muted")} />

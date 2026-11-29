@@ -1,14 +1,14 @@
 import { useEffect, useRef } from "react";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { AlertIcon, ChevronDownIcon, ChevronUpIcon, PlusIcon, TrashIcon } from "@/components/common/Icons";
 import { cn } from "@/lib/utils";
 import { notifier } from "../services/notifier.js";
 import { findSensitive } from "../lib/sensitiveText.js";
 
 const ICON_BUTTON =
-  "grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-disabled:cursor-not-allowed aria-disabled:border-line aria-disabled:text-dim aria-disabled:hover:border-line";
+  "grid size-11 sm:size-9 shrink-0 place-items-center rounded-full border border-line-strong text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-disabled:cursor-not-allowed aria-disabled:border-line aria-disabled:text-dim aria-disabled:hover:border-line";
 const INPUT =
-  "min-h-11 w-full rounded-xl border bg-bg px-4 py-3 text-base text-ink placeholder:text-dim sm:text-[15px] focus-visible:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
+  "min-h-11 sm:min-h-9 sm:px-3 sm:py-2 w-full rounded-xl border bg-bg px-4 py-3 text-base text-ink placeholder:text-dim sm:text-sm focus-visible:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink";
 
 const internalHref = (href) => findSensitive(href).some((k) => k.startsWith("alamat"));
 
@@ -125,9 +125,9 @@ export function LinkListField({ name, label, hint, items, onChange, errors = {},
       )}
       {hint && <p className="text-[13px] text-muted">{hint}</p>}
       <div className="flex items-center gap-3">
-        <Button id={`${name}-add`} variant="outline" size="sm" className="min-h-11" aria-disabled={atMax || undefined} onClick={add}>
+        <AdminButton id={`${name}-add`} variant="outline" aria-disabled={atMax || undefined} onClick={add}>
           <PlusIcon size={14} /> Tambah tautan
-        </Button>
+        </AdminButton>
         {max !== undefined && <span className="font-mono text-[11px] text-dim">{items.length}/{max}{atMax ? " (batas)" : ""}</span>}
       </div>
     </fieldset>

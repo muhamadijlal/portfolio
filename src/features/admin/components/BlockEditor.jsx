@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { ChevronDownIcon, ChevronUpIcon, PlusIcon, TrashIcon } from "@/components/common/Icons";
 import { cn } from "@/lib/utils";
 import { BlockFields } from "./BlockFields";
@@ -8,7 +8,7 @@ import { BLOCK_NAME, BLOCK_TYPES, blockErrors, insertAt, moveBlock, newBlock, re
 import { notifier } from "../services/notifier.js";
 
 const ICON_BUTTON =
-  "grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-disabled:cursor-not-allowed aria-disabled:border-line aria-disabled:text-dim aria-disabled:hover:border-line";
+  "grid size-11 sm:size-9 shrink-0 place-items-center rounded-full border border-line-strong text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-disabled:cursor-not-allowed aria-disabled:border-line aria-disabled:text-dim aria-disabled:hover:border-line";
 const UNDO_MS = 8000;
 
 /** Elemen pertama yang perlu fokus pada blok yang baru ditambahkan (id = `field-content.<i>.<field>`). */
@@ -34,34 +34,30 @@ function AddBlockMenu({ label, triggerId, subtle = false, disabled = false, onPi
         }
       }}
     >
-      <Button
+      <AdminButton
         ref={triggerRef}
         id={triggerId}
         variant={subtle ? "ghost" : "outline"}
-        size="sm"
-        className="min-h-11"
         aria-expanded={open}
         aria-controls={open ? listId : undefined}
         aria-disabled={disabled || undefined}
         onClick={() => !disabled && setOpen((o) => !o)}
       >
         <PlusIcon size={14} /> {label}
-      </Button>
+      </AdminButton>
       {open && (
         <ul id={listId} aria-label="Pilih tipe blok" className="flex flex-wrap gap-2">
           {BLOCK_TYPES.map((t) => (
             <li key={t.type}>
-              <Button
+              <AdminButton
                 variant="outline"
-                size="sm"
-                className="min-h-11"
                 onClick={() => {
                   setOpen(false);
                   onPick(t.type);
                 }}
               >
                 {t.label}
-              </Button>
+              </AdminButton>
             </li>
           ))}
         </ul>
@@ -139,7 +135,7 @@ export function BlockEditor({ blocks, onChange, errors, blog, languages, onUploa
       {undo && (
         <div role="status" className="bg-card border-line-strong flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-2.5 text-[14px] text-ink">
           <span>{undo.name} dihapus.</span>
-          <Button variant="outline" size="sm" className="min-h-11" onClick={restore}>Urungkan</Button>
+          <AdminButton variant="outline" onClick={restore}>Urungkan</AdminButton>
         </div>
       )}
 

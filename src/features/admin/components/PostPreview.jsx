@@ -1,5 +1,5 @@
 import { PostContent } from "@/features/blog";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { formatDate } from "@/lib/formatDate";
 import { BLOCK_NAME, previewSegments } from "../lib/blogPosts.js";
 
@@ -31,7 +31,7 @@ export function PostPreview({ values, categoryName, saved, ctx, onFix }) {
           ) : (
             <div key={i} role="group" aria-label={`Blok ${seg.index + 1} belum valid`} className="border-line flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed p-4 text-[14px] text-soft">
               <span>Blok {seg.index + 1} ({BLOCK_NAME[seg.block.type]}) belum valid: {seg.reason}</span>
-              <Button variant="outline" size="sm" className="min-h-11" onClick={() => onFix(seg.index)}>Perbaiki</Button>
+              <AdminButton variant="outline" onClick={() => onFix(seg.index)}>Perbaiki</AdminButton>
             </div>
           ),
         )}

@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from "react";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { PlusIcon } from "@/components/common/Icons";
 import { truncate } from "@/lib/utils";
 import { AdminList } from "./AdminList";
@@ -115,10 +115,10 @@ export function PrinciplesManager() {
       <div className="flex flex-col gap-5">
         {!reorder.active && (
           <div className="flex flex-wrap items-center gap-2">
-            <Button className="min-h-11" aria-expanded={adding} onClick={() => setAdding((a) => !a)}><PlusIcon size={14} /> Tambah prinsip</Button>
-            <Button variant="outline" className="min-h-11" aria-disabled={orderBlocked || undefined} aria-describedby={orderBlocked ? "order-hint" : undefined} onClick={() => !orderBlocked && (setOpenIds([]), reorder.start())}>
+            <AdminButton aria-expanded={adding} onClick={() => setAdding((a) => !a)}><PlusIcon size={14} /> Tambah prinsip</AdminButton>
+            <AdminButton variant="outline" aria-disabled={orderBlocked || undefined} aria-describedby={orderBlocked ? "order-hint" : undefined} onClick={() => !orderBlocked && (setOpenIds([]), reorder.start())}>
               Atur urutan
-            </Button>
+            </AdminButton>
           </div>
         )}
         {orderBlocked && !reorder.active && <p id="order-hint" className="text-[13px] text-muted">Simpan atau tutup form yang terbuka sebelum mengatur urutan.</p>}

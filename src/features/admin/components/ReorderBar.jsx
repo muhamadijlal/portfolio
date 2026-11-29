@@ -1,4 +1,4 @@
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { InlineNotice } from "./InlineNotice";
 
 /** Bilah mode "Atur urutan": petunjuk, Batal, Simpan urutan (satu aksi batch), dan pesan gagal. */
@@ -11,10 +11,10 @@ export function ReorderBar({ reorder, busy, error, onSave, onReload }) {
           <span className="ml-2 text-muted">{reorder.dirty ? "Urutan berubah, belum disimpan." : "Belum ada perubahan."}</span>
         </p>
         <div className="flex items-center gap-2">
-          <Button variant="ghost" className="min-h-11" disabled={busy} onClick={reorder.cancel}>Batal</Button>
-          <Button className="min-h-11" aria-busy={busy || undefined} disabled={busy} aria-disabled={(!reorder.dirty && !busy) || undefined} onClick={onSave}>
+          <AdminButton variant="ghost" disabled={busy} onClick={reorder.cancel}>Batal</AdminButton>
+          <AdminButton aria-busy={busy || undefined} disabled={busy} aria-disabled={(!reorder.dirty && !busy) || undefined} onClick={onSave}>
             {busy ? "Menyimpan..." : "Simpan urutan"}
-          </Button>
+          </AdminButton>
         </div>
       </div>
       {error && (

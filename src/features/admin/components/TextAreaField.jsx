@@ -35,7 +35,7 @@ export function TextAreaField({ name, label, hint, error, required = false, rows
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         className={cn(
-          "min-h-11 resize-y rounded-xl border bg-bg px-4 py-3 text-base leading-7 text-ink placeholder:text-dim sm:text-[15px]",
+          "min-h-11 sm:min-h-9 sm:px-3 sm:py-2 resize-y rounded-xl border bg-bg px-4 py-3 text-base leading-7 text-ink placeholder:text-dim sm:text-sm",
           "focus-visible:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
           error ? "border-2 border-ink" : "border-line-strong",
         )}

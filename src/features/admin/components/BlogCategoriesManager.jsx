@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { PlusIcon } from "@/components/common/Icons";
 import { AdminList } from "./AdminList";
 import { AdminPageHeader } from "./AdminPageHeader";
@@ -102,7 +102,7 @@ export function BlogCategoriesManager() {
       {header}
       <div className="flex flex-col gap-5">
         <div>
-          <Button className="min-h-11" aria-expanded={adding} onClick={() => setAdding((a) => !a)}><PlusIcon size={14} /> Tambah kategori</Button>
+          <AdminButton aria-expanded={adding} onClick={() => setAdding((a) => !a)}><PlusIcon size={14} /> Tambah kategori</AdminButton>
         </div>
 
         {adding && (

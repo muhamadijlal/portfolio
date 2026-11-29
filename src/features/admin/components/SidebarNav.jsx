@@ -1,7 +1,7 @@
 import { Link, useLocation } from "react-router-dom";
 import { ThemeToggle } from "@/components/common/ThemeToggle";
 import { ArrowUpRightIcon } from "@/components/common/Icons";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { cn } from "@/lib/utils";
 import { ADMIN_ROUTES, NAV_GROUPS } from "../constants.js";
 import { ConfirmDialog } from "./ConfirmDialog";
@@ -70,16 +70,15 @@ export function SidebarNav() {
         </a>
         <div className="px-3 py-2"><ThemeToggle /></div>
         <NavLinkItem item={PASSWORD_ITEM} pathname={pathname} />
-        <Button
+        <AdminButton
           variant="outline"
-          size="sm"
-          className="mx-3 mt-2 min-h-11 lg:min-h-0"
+          className="mx-3 mt-2"
           aria-busy={busy || undefined}
           disabled={busy}
           onClick={start}
         >
           {busy ? "Keluar..." : "Keluar"}
-        </Button>
+        </AdminButton>
         {error && <p role="alert" className="px-3 pt-1 text-[13px] text-ink">Error: {error}</p>}
       </div>
 

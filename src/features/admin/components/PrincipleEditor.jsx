@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { TrashIcon } from "@/components/common/Icons";
 import { DeleteDialog } from "./DeleteDialog";
 import { InlineNotice } from "./InlineNotice";
@@ -109,10 +109,10 @@ export function PrincipleEditor({ item, limits, panelId, onSaved, onClose, onDel
         <TextField name={`${key}-title`} label="Judul" required autoComplete="off" value={values.title} error={errors.title} onChange={(e) => set("title", e.target.value)} />
         <TextAreaField name={`${key}-body`} label="Isi" required rows={3} max={limits.body} value={values.body} error={errors.body} onChange={(e) => set("body", e.target.value)} />
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" className="min-h-11" aria-busy={busy || undefined} disabled={busy}>{busy ? "Menyimpan..." : item ? "Simpan" : "Buat prinsip"}</Button>
-          <Button variant="ghost" className="min-h-11" disabled={busy} onClick={onClose}>Batal</Button>
+          <AdminButton type="submit" aria-busy={busy || undefined} disabled={busy}>{busy ? "Menyimpan..." : item ? "Simpan" : "Buat prinsip"}</AdminButton>
+          <AdminButton variant="ghost" disabled={busy} onClick={onClose}>Batal</AdminButton>
           {item && (
-            <Button variant="outline" className="min-h-11" onClick={() => setAskDelete(true)}><TrashIcon size={14} /> Hapus prinsip</Button>
+            <AdminButton variant="outline" onClick={() => setAskDelete(true)}><TrashIcon size={14} /> Hapus prinsip</AdminButton>
           )}
           <span className="text-[13px] text-muted" role="status">{dirty ? "Perubahan belum disimpan" : ""}</span>
         </div>

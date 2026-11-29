@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from "react";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { ImageFrame } from "@/components/common/ImageFrame";
 import { cn } from "@/lib/utils";
 import { InlineNotice } from "./InlineNotice";
@@ -65,11 +65,9 @@ export function ImageUploadField({ name, label, value, onChange, alt = "", error
         <ImageFrame src={resolveUploadUrl(value)} alt={alt} tone={tone} label={value ? undefined : "Belum ada gambar"} zoomOnHover={false} className={cn("border-line rounded-xl border", previewClassName)} />
         <div className="flex flex-col items-start gap-2">
           <input ref={inputRef} type="file" accept={IMAGE_ACCEPT} tabIndex={-1} aria-hidden="true" className="sr-only" onChange={handleFile} disabled={disabled || uploading} />
-          <Button
+          <AdminButton
             id={`field-${name}`}
             variant="outline"
-            size="sm"
-            className="min-h-11"
             aria-describedby={describedBy}
             aria-invalid={shownError ? true : undefined}
             aria-busy={uploading || undefined}
@@ -77,7 +75,7 @@ export function ImageUploadField({ name, label, value, onChange, alt = "", error
             onClick={() => inputRef.current?.click()}
           >
             {uploading ? "Mengunggah..." : value ? "Ganti gambar" : "Pilih gambar"}
-          </Button>
+          </AdminButton>
           <p id={describedBy} className="text-[13px] text-muted">{hint ?? IMAGE_HINT}</p>
           {fileName && <p className="text-[13px] text-muted">Nama: {fileName}</p>}
         </div>

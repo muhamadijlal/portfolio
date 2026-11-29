@@ -1,4 +1,4 @@
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { ADMIN_ROUTES } from "../constants.js";
 import { AdminPageHeader } from "./AdminPageHeader";
 
@@ -7,7 +7,7 @@ export function ComingSoon({ title }) {
   return (
     <>
       <AdminPageHeader title={title} description="Halaman ini segera tersedia." />
-      <Button to={ADMIN_ROUTES.ROOT} variant="outline">Kembali ke Dashboard</Button>
+      <AdminButton to={ADMIN_ROUTES.ROOT} variant="outline">Kembali ke Dashboard</AdminButton>
     </>
   );
 }
@@ -17,7 +17,7 @@ export function AdminNotFound() {
   return (
     <>
       <AdminPageHeader title="Halaman tidak ditemukan" description="Alamat ini tidak ada di admin." />
-      <Button to={ADMIN_ROUTES.ROOT} variant="outline">Kembali ke Dashboard</Button>
+      <AdminButton to={ADMIN_ROUTES.ROOT} variant="outline">Kembali ke Dashboard</AdminButton>
     </>
   );
 }

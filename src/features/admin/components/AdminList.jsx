@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { pad2 } from "../lib/listing.js";
 
 const REORDER_BUTTON =
-  "grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-disabled:cursor-not-allowed aria-disabled:border-line aria-disabled:text-dim aria-disabled:hover:border-line";
+  "grid size-11 sm:size-9 shrink-0 place-items-center rounded-full border border-line-strong text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-disabled:cursor-not-allowed aria-disabled:border-line aria-disabled:text-dim aria-disabled:hover:border-line";
 
 /**
  * Daftar baris kartu satu pola untuk semua koleksi (UX-2 4.1). `renderRow(row, { position, count })` mengembalikan:

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { FilterChips } from "@/components/common/FilterChips";
 import { PlusIcon } from "@/components/common/Icons";
 import { AdminList } from "./AdminList";
@@ -112,13 +112,13 @@ export function JourneyList() {
       <div className="flex flex-col gap-5">
         {!reorder.active && (
           <div className="flex flex-wrap gap-2">
-            <Button to={`${ADMIN_ROUTES.JOURNEY}/new`} className="min-h-11"><PlusIcon size={14} /> Tambah entri</Button>
-            <Button variant="outline" className="min-h-11" onClick={reorder.start}>Atur urutan</Button>
+            <AdminButton to={`${ADMIN_ROUTES.JOURNEY}/new`}><PlusIcon size={14} /> Tambah entri</AdminButton>
+            <AdminButton variant="outline" onClick={reorder.start}>Atur urutan</AdminButton>
           </div>
         )}
         <div inert={reorder.active} aria-disabled={reorder.active || undefined} className="flex flex-col gap-3 aria-disabled:opacity-50">
-          <FilterChips label="Tampil di CV" items={CV_ITEMS.map((i) => ({ ...i, count: cvCounts[i.id] }))} activeId={cvFilter} onSelect={(id) => setParam("cv", id)} />
-          <FilterChips label="Status" items={STATUS_ITEMS.map((i) => ({ ...i, count: statusCounts[i.id] }))} activeId={statusFilter} onSelect={(id) => setParam("status", id)} />
+          <FilterChips size="adm" label="Tampil di CV" items={CV_ITEMS.map((i) => ({ ...i, count: cvCounts[i.id] }))} activeId={cvFilter} onSelect={(id) => setParam("cv", id)} />
+          <FilterChips size="adm" label="Status" items={STATUS_ITEMS.map((i) => ({ ...i, count: statusCounts[i.id] }))} activeId={statusFilter} onSelect={(id) => setParam("status", id)} />
         </div>
         {reorder.active && <p className="text-[13px] text-muted">Filter dinonaktifkan selama mode urut; semua entri (termasuk draf) ikut diurutkan.</p>}
         {reorder.active && <ReorderBar reorder={reorder} busy={orderSave.saving} error={orderSave.error} onSave={orderSave.save} onReload={orderSave.onReload} />}

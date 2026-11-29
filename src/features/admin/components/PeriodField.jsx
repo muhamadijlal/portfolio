@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 import { EDUCATION, MONTHS } from "../lib/period.js";
 
 const CONTROL =
-  "min-h-11 rounded-xl border bg-bg px-4 py-3 text-base text-ink focus-visible:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:text-[15px]";
+  "min-h-11 sm:min-h-9 sm:px-3 sm:py-2 rounded-xl border bg-bg px-4 py-3 text-base text-ink focus-visible:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:text-sm";
 
 function Group({ legend, prefix, idName, yearOnly, values, setValue, error, disabled }) {
   const errorId = useId();
@@ -65,7 +65,7 @@ export function PeriodField({ kind, values, setValue, errors }) {
         <Group legend="Mulai" prefix="start" idName="startDate" yearOnly={yearOnly} values={values} setValue={setValue} error={errors.startDate} />
         <Group legend="Selesai" prefix="end" idName="endDate" yearOnly={yearOnly} values={values} setValue={setValue} error={errors.endDate} disabled={values.ongoing} />
       </div>
-      <label className="flex min-h-11 items-center gap-3 text-[14px] text-soft">
+      <label className="flex min-h-11 sm:min-h-9 items-center gap-3 text-[14px] text-soft">
         <input type="checkbox" checked={values.ongoing} onChange={(e) => {
             setValue("ongoing", e.target.checked);
             if (e.target.checked) {

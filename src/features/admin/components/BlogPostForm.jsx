@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link } from "react-router-dom";
 import { BackLink } from "@/components/common/BackLink";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { FilterChips } from "@/components/common/FilterChips";
 import { TrashIcon } from "@/components/common/Icons";
 import { formatDate } from "@/lib/formatDate";
@@ -159,7 +159,7 @@ function BlogPostFormBody({ item, meta, categories }) {
           )}
           {!form.isNew && (
             <div>
-              <Button variant="outline" className="min-h-11" onClick={() => setAskDelete(true)}><TrashIcon size={14} /> Hapus tulisan</Button>
+              <AdminButton variant="outline" onClick={() => setAskDelete(true)}><TrashIcon size={14} /> Hapus tulisan</AdminButton>
             </div>
           )}
         </FormCard>
@@ -212,7 +212,7 @@ function BlogPostFormBody({ item, meta, categories }) {
             />
             {values.coverImage && (
               <div>
-                <Button variant="outline" size="sm" className="min-h-11" onClick={() => setValue("coverImage", "")}>Hapus cover</Button>
+                <AdminButton variant="outline" onClick={() => setValue("coverImage", "")}>Hapus cover</AdminButton>
               </div>
             )}
           </div>
@@ -226,7 +226,7 @@ function BlogPostFormBody({ item, meta, categories }) {
         </FormCard>
 
         <FormCard label="Isi" title="Isi artikel">
-          <FilterChips label="Mode isi artikel" items={TABS} activeId={tab} onSelect={setTab} />
+          <FilterChips size="adm" label="Mode isi artikel" items={TABS} activeId={tab} onSelect={setTab} />
           {errors.content && (
             <p id="field-content" tabIndex={-1} className="text-[13px] text-ink focus:outline-none">Error: {errors.content}</p>
           )}

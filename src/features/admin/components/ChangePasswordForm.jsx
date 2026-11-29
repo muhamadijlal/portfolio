@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { FormErrorSummary } from "./FormErrorSummary";
 import { InlineNotice } from "./InlineNotice";
 import { TextField } from "./TextField";
@@ -79,9 +79,9 @@ export function ChangePasswordForm() {
       />
       <TextField name="confirmPassword" label="Konfirmasi password baru" type="password" required autoComplete="new-password" value={values.confirmPassword} onChange={onChange} error={errors.confirmPassword} />
       <div>
-        <Button type="submit" className="min-h-11" aria-busy={busy || undefined} disabled={busy}>
+        <AdminButton type="submit" aria-busy={busy || undefined} disabled={busy}>
           {busy ? "Memproses..." : "Ganti password"}
-        </Button>
+        </AdminButton>
       </div>
     </form>
   );

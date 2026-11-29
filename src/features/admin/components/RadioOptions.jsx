@@ -19,7 +19,7 @@ export function RadioOptions({ name, label, options, value, onChange, required =
             <label
               key={o.value}
               className={cn(
-                "inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-[14px] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink",
+                "inline-flex min-h-11 sm:min-h-8 cursor-pointer items-center rounded-full border px-4 sm:px-3 text-[14px] sm:text-[13px] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink",
                 checked ? "border-ink bg-ink text-bg" : "border-line-strong text-soft hover:border-ink hover:text-ink",
                 error && !checked && "border-2 border-ink",
               )}

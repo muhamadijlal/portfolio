@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { TrashIcon } from "@/components/common/Icons";
 import { DeleteDialog } from "./DeleteDialog";
 import { InlineNotice } from "./InlineNotice";
@@ -127,18 +127,17 @@ export function CategoryEditor({ item, limits, panelId, onSaved, onClose, onDele
           />
         </div>
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" className="min-h-11" aria-busy={busy || undefined} disabled={busy}>{busy ? "Menyimpan..." : item ? "Simpan" : "Tambah kategori"}</Button>
-          <Button variant="ghost" className="min-h-11" disabled={busy} onClick={onClose}>Batal</Button>
+          <AdminButton type="submit" aria-busy={busy || undefined} disabled={busy}>{busy ? "Menyimpan..." : item ? "Simpan" : "Tambah kategori"}</AdminButton>
+          <AdminButton variant="ghost" disabled={busy} onClick={onClose}>Batal</AdminButton>
           {item && (
-            <Button
+            <AdminButton
               variant="outline"
-              className="min-h-11"
               disabled={used > 0}
               aria-describedby={used > 0 ? `${panelId}-used` : undefined}
               onClick={() => setAskDelete(true)}
             >
               <TrashIcon size={14} /> Hapus kategori
-            </Button>
+            </AdminButton>
           )}
           <span className="text-[13px] text-muted" role="status">{dirty ? "Perubahan belum disimpan" : ""}</span>
         </div>

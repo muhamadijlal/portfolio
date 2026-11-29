@@ -29,7 +29,7 @@ export function PlacementField({ name = "placement", value, onChange, locked = f
             <label
               key={o.value}
               className={cn(
-                "flex min-h-11 cursor-pointer flex-col gap-1 rounded-xl border p-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink",
+                "flex min-h-11 sm:min-h-9 cursor-pointer flex-col gap-1 rounded-xl border p-3 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink",
                 checked ? "border-ink bg-raised" : "border-line-strong",
                 disabled && "cursor-not-allowed border-dashed text-dim",
               )}

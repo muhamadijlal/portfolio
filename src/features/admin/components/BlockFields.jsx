@@ -37,7 +37,7 @@ function CodeArea({ name, label, value, error, max, onChange }) {
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         className={cn(
-          "min-h-40 resize-y overflow-x-auto rounded-xl border bg-bg px-4 py-3 font-mono text-[13px] leading-6 whitespace-pre text-ink",
+          "min-h-40 resize-y overflow-x-auto rounded-xl border bg-bg px-4 py-3 sm:px-3 sm:py-2 font-mono text-[13px] leading-6 whitespace-pre text-ink",
           "focus-visible:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink",
           error ? "border-2 border-ink" : "border-line-strong",
         )}

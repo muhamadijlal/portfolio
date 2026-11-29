@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { BackLink } from "@/components/common/BackLink";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { TrashIcon } from "@/components/common/Icons";
 import { AdminPageHeader } from "./AdminPageHeader";
 import { ConfirmDialog } from "./ConfirmDialog";
@@ -149,9 +149,9 @@ function TechStackFormBody({ item, meta, cvMode }) {
           <PlacementField value={values.placement} onChange={(v) => setValue("placement", v)} locked={lockPlacement} error={errors.placement} />
           {!form.isNew && (
             <div>
-              <Button variant="outline" className="min-h-11" onClick={() => setAskDelete(true)}>
+              <AdminButton variant="outline" onClick={() => setAskDelete(true)}>
                 <TrashIcon size={14} /> {cvOnly ? "Hapus baris" : "Hapus tech stack"}
-              </Button>
+              </AdminButton>
             </div>
           )}
         </FormCard>

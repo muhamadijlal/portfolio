@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { ChevronDownIcon, ChevronUpIcon, PlusIcon, SOCIAL_ICONS, TrashIcon } from "@/components/common/Icons";
 import { SectionLabel } from "@/components/common/SectionLabel";
 import { ConfirmDialog } from "./ConfirmDialog";
@@ -18,7 +18,7 @@ import { checkSocialHref, checkText } from "../lib/validation.js";
 const KEY_LABEL = { linkedin: "LinkedIn", github: "GitHub", email: "Email" };
 const KEY_PREFIX = { linkedin: "https://", github: "https://", email: "mailto:" };
 const MOVE_BUTTON =
-  "grid size-11 shrink-0 place-items-center rounded-full border border-line-strong text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-disabled:cursor-not-allowed aria-disabled:border-line aria-disabled:text-dim aria-disabled:hover:border-line";
+  "grid size-11 sm:size-9 shrink-0 place-items-center rounded-full border border-line-strong text-ink hover:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink aria-disabled:cursor-not-allowed aria-disabled:border-line aria-disabled:text-dim aria-disabled:hover:border-line";
 const same = (a, b) => a.label === b.label && a.href === b.href && a.isActive === b.isActive;
 
 let cidCounter = 0;
@@ -286,14 +286,12 @@ export function SocialLinksSection({ links, limits, socialKeys, onDirtyChange })
                   />
                 </div>
                 <div>
-                  <Button
+                  <AdminButton
                     variant="outline"
-                    size="sm"
-                    className="min-h-11"
                     onClick={() => (r.id === null ? removeLocal(r) : (setDeleteError(null), setAskDelete(r)))}
                   >
                     <TrashIcon size={14} /> {r.id === null ? "Batalkan tautan" : "Hapus tautan"}
-                  </Button>
+                  </AdminButton>
                 </div>
               </li>
             );
@@ -309,12 +307,12 @@ export function SocialLinksSection({ links, limits, socialKeys, onDirtyChange })
                   id="social-add-key"
                   value={selectedKey}
                   onChange={(e) => setPendingKey(e.target.value)}
-                  className="border-line-strong bg-bg min-h-11 rounded-xl border px-4 text-base text-ink focus-visible:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:text-[15px]"
+                  className="border-line-strong bg-bg min-h-11 sm:min-h-9 sm:px-3 rounded-xl border px-4 text-base text-ink focus-visible:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink sm:text-sm"
                 >
                   {available.map((k) => <option key={k} value={k}>{KEY_LABEL[k] ?? k}</option>)}
                 </select>
               </div>
-              <Button variant="outline" className="min-h-11" onClick={addRow}><PlusIcon size={14} /> Tambah</Button>
+              <AdminButton variant="outline" onClick={addRow}><PlusIcon size={14} /> Tambah</AdminButton>
             </>
           ) : (
             <p className="text-[13px] text-muted">Semua jenis tautan yang punya ikon sudah ada.</p>
@@ -322,9 +320,9 @@ export function SocialLinksSection({ links, limits, socialKeys, onDirtyChange })
         </div>
 
         <div className="flex flex-wrap items-center gap-4">
-          <Button type="submit" className="min-h-11" aria-busy={busy || undefined} aria-disabled={(!dirty && !busy) || undefined} disabled={busy}>
+          <AdminButton type="submit" aria-busy={busy || undefined} aria-disabled={(!dirty && !busy) || undefined} disabled={busy}>
             {busy ? "Menyimpan..." : "Simpan tautan"}
-          </Button>
+          </AdminButton>
           <span className="text-[13px] text-muted">{dirty ? "Perubahan belum disimpan" : "Tidak ada perubahan"}</span>
         </div>
       </form>

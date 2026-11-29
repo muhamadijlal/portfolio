@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { FormErrorSummary } from "./FormErrorSummary";
 import { InlineNotice } from "./InlineNotice";
 import { TextField } from "./TextField";
@@ -59,9 +59,9 @@ export function LoginForm() {
       <FormErrorSummary errors={errors} labels={LABELS} />
       <TextField name="email" label="Email" type="email" required autoComplete="username" error={errors.email} />
       <TextField name="password" label="Password" type="password" required autoComplete="current-password" error={errors.password} />
-      <Button type="submit" className="min-h-11" aria-busy={busy || undefined} disabled={busy}>
+      <AdminButton type="submit" aria-busy={busy || undefined} disabled={busy}>
         {busy ? "Memproses..." : "Masuk"}
-      </Button>
+      </AdminButton>
     </form>
   );
 }

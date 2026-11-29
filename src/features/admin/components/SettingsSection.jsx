@@ -1,5 +1,5 @@
 import { useId } from "react";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { SectionLabel } from "@/components/common/SectionLabel";
 import { FormErrorSummary } from "./FormErrorSummary";
 import { InlineNotice } from "./InlineNotice";
@@ -35,9 +35,9 @@ export function SettingsSection({ label, title, description, saveLabel, form, er
         <FormErrorSummary errors={errors} labels={errorLabels} />
         {children}
         <div className="flex flex-wrap items-center gap-4">
-          <Button type="submit" className="min-h-11" aria-busy={busy || undefined} aria-disabled={(!dirty && !busy) || undefined} disabled={busy}>
+          <AdminButton type="submit" aria-busy={busy || undefined} aria-disabled={(!dirty && !busy) || undefined} disabled={busy}>
             {busy ? "Menyimpan..." : saveLabel}
-          </Button>
+          </AdminButton>
           <span className="text-[13px] text-muted">{dirty ? "Perubahan belum disimpan" : "Tidak ada perubahan"}</span>
         </div>
       </form>

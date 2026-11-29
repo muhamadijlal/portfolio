@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { useNavigate, useLocation } from "react-router-dom";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { Dialog } from "./Dialog";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { InlineNotice } from "./InlineNotice";
@@ -78,8 +78,8 @@ export function SessionDialog() {
             data-autofocus
           />
           <div className="mt-1 flex flex-wrap justify-end gap-2">
-            <Button variant="ghost" onClick={onLeaveClick}>Keluar ke halaman login</Button>
-            <Button type="submit" aria-busy={busy || undefined} disabled={busy}>{busy ? "Memproses..." : "Masuk lagi"}</Button>
+            <AdminButton variant="ghost" onClick={onLeaveClick}>Keluar ke halaman login</AdminButton>
+            <AdminButton type="submit" aria-busy={busy || undefined} disabled={busy}>{busy ? "Memproses..." : "Masuk lagi"}</AdminButton>
           </div>
         </form>
       </Dialog>

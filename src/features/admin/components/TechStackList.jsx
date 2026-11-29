@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { FilterChips } from "@/components/common/FilterChips";
 import { PlusIcon } from "@/components/common/Icons";
 import { TechLogo } from "@/components/common/TechLogo";
@@ -115,31 +115,30 @@ export function TechStackList() {
         <div className="flex flex-wrap gap-2">
           {!reorder.active && (
             <>
-              <Button to={`${ADMIN_ROUTES.TECH_STACK}/new`} className="min-h-11">
+              <AdminButton to={`${ADMIN_ROUTES.TECH_STACK}/new`}>
                 <PlusIcon size={14} /> Tambah tech stack
-              </Button>
-              <Button to={`${ADMIN_ROUTES.TECH_STACK}/new?mode=cv`} variant="outline" className="min-h-11">
+              </AdminButton>
+              <AdminButton to={`${ADMIN_ROUTES.TECH_STACK}/new?mode=cv`} variant="outline">
                 <PlusIcon size={14} /> Tambah baris khusus CV
-              </Button>
+              </AdminButton>
             </>
           )}
           {!reorder.active && (
-            <Button
+            <AdminButton
               variant="outline"
-              className="min-h-11"
               aria-disabled={orderBlocked || undefined}
               aria-describedby={orderBlocked ? "order-hint" : undefined}
               onClick={() => !orderBlocked && reorder.start()}
             >
               Atur urutan
-            </Button>
+            </AdminButton>
           )}
         </div>
         {orderBlocked && <p id="order-hint" className="text-[13px] text-muted">Pilih Situs atau CV untuk mengatur urutan.</p>}
 
         <div inert={reorder.active} className="flex flex-col gap-3 aria-disabled:opacity-50" aria-disabled={reorder.active || undefined}>
-          <FilterChips label="Lensa tampilan" items={LENS_ITEMS.map((i) => ({ ...i, count: lensCounts[i.id] }))} activeId={lens} onSelect={(id) => setParam("lens", id, "both")} />
-          <FilterChips label="Status" items={STATUS_ITEMS.map((i) => ({ ...i, count: statusCounts[i.id] }))} activeId={statusFilter} onSelect={(id) => setParam("status", id, "all")} />
+          <FilterChips size="adm" label="Lensa tampilan" items={LENS_ITEMS.map((i) => ({ ...i, count: lensCounts[i.id] }))} activeId={lens} onSelect={(id) => setParam("lens", id, "both")} />
+          <FilterChips size="adm" label="Status" items={STATUS_ITEMS.map((i) => ({ ...i, count: statusCounts[i.id] }))} activeId={statusFilter} onSelect={(id) => setParam("status", id, "all")} />
         </div>
         {reorder.active && <p className="text-[13px] text-muted">Filter dinonaktifkan selama mode urut; semua baris pada lensa ini (termasuk draf) ikut diurutkan.</p>}
         {lens === "cv" && !reorder.active && (

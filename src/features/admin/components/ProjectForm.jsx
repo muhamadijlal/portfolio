@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { BackLink } from "@/components/common/BackLink";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { ImageFrame } from "@/components/common/ImageFrame";
 import { TrashIcon } from "@/components/common/Icons";
 import { cn } from "@/lib/utils";
@@ -67,7 +67,7 @@ function ToneOptions({ value, onChange, options, error }) {
           <label
             key={t}
             className={cn(
-              "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-full border py-1 pr-4 pl-1.5 text-[14px] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink",
+              "inline-flex min-h-11 sm:min-h-8 cursor-pointer items-center gap-2 rounded-full border py-1 pr-4 pl-1.5 text-[14px] has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ink",
               value === t ? "border-ink bg-raised text-ink" : "border-line-strong text-soft hover:border-ink hover:text-ink",
             )}
           >
@@ -179,9 +179,9 @@ function ProjectFormBody({ item, meta, cvMode }) {
           )}
           {!form.isNew && (
             <div>
-              <Button variant="outline" className="min-h-11" onClick={() => setAskDelete(true)}>
+              <AdminButton variant="outline" onClick={() => setAskDelete(true)}>
                 <TrashIcon size={14} /> {deleteLabel}
-              </Button>
+              </AdminButton>
             </div>
           )}
         </FormCard>
@@ -284,7 +284,7 @@ function ProjectFormBody({ item, meta, cvMode }) {
             />
             {values.image && (
               <div>
-                <Button variant="outline" size="sm" className="min-h-11" onClick={() => setValue("image", "")}>Hapus gambar</Button>
+                <AdminButton variant="outline" onClick={() => setValue("image", "")}>Hapus gambar</AdminButton>
               </div>
             )}
             <ProjectCardPreview title={values.title} category={values.category} year={values.year} tone={values.tone} image={values.image} slug={values.slug.trim()} />

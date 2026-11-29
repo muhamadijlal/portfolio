@@ -75,7 +75,7 @@ export function TagInput({ name, label, itemLabel = "Tag", hint, items, onChange
         onKeyDown={onKeyDown}
         onBlur={() => commit(draft)}
         className={cn(
-          "min-h-11 rounded-xl border bg-bg px-4 py-3 text-base text-ink placeholder:text-dim sm:text-[15px]",
+          "min-h-11 sm:min-h-9 sm:px-3 sm:py-2 rounded-xl border bg-bg px-4 py-3 text-base text-ink placeholder:text-dim sm:text-sm",
           "focus-visible:border-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink disabled:border-dashed disabled:text-dim",
           error || itemErrors.length > 0 ? "border-2 border-ink" : "border-line-strong",
         )}

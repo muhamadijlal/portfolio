@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from "react";
-import { Button } from "@/components/common/Button";
+import { AdminButton } from "./AdminButton";
 import { Dialog } from "./Dialog";
 
 /**
@@ -37,15 +37,15 @@ export function DeleteDialog({ open, title, deleteLabel, consequences, isActive,
           {error && <p className="text-ink">Error: {error}</p>}
         </div>
         <div className="mt-3 flex flex-wrap justify-end gap-2">
-          <Button variant="light" data-autofocus disabled={busy !== null} onClick={onClose}>Batal</Button>
+          <AdminButton variant="light" data-autofocus disabled={busy !== null} onClick={onClose}>Batal</AdminButton>
           {isActive && onDeactivate && (
-            <Button variant="outline" aria-busy={busy === "deactivate" || undefined} disabled={busy !== null} onClick={() => run("deactivate", onDeactivate)}>
+            <AdminButton variant="outline" aria-busy={busy === "deactivate" || undefined} disabled={busy !== null} onClick={() => run("deactivate", onDeactivate)}>
               Nonaktifkan saja
-            </Button>
+            </AdminButton>
           )}
-          <Button variant="outline" aria-busy={busy === "delete" || undefined} disabled={busy !== null} onClick={() => run("delete", onDelete)}>
+          <AdminButton variant="outline" aria-busy={busy === "delete" || undefined} disabled={busy !== null} onClick={() => run("delete", onDelete)}>
             {busy === "delete" ? "Menghapus..." : deleteLabel}
-          </Button>
+          </AdminButton>
         </div>
       </div>
     </Dialog>
