@@ -32,8 +32,15 @@ Jangan menulis IP, kredensial, atau data internal perusahaan di detail proyek; f
 ## 4. Tulis dan aktifkan artikel
 
 1. **Blog > Tulisan** > **Tulis artikel**. Isi judul, slug, ringkasan, kategori (wajib; kelola di **Kategori** bila belum ada), tone, cover (opsional).
-2. Isi artikel dengan editor blok: **Tambah blok** (Paragraf, H2, H3, Daftar, Kode, Kutipan, Gambar), Naik/Turun, Hapus (ada **Urungkan** sekitar 8 detik). Blok kode: pilih bahasa dari daftar; isinya selalu dirender sebagai teks. Blok gambar: unggah dan isi teks alternatif (wajib). Paragraf mendukung `` `kode inline` ``.
-3. Tab **Pratinjau** merender isi seperti di situs; blok yang belum valid ditandai dengan tombol **Perbaiki**.
+2. Tulis isi di editor (satu area teks dengan toolbar "Format artikel"):
+   - **Jenis blok:** Paragraf, Judul bagian (H2), Judul sub-bagian (H3); tombol **Daftar**, **Kutipan**, **Kode**, **Gambar**.
+   - **Format teks:** Tebal, Miring, Kode inline, **Tautan** (hanya `https://`; `http:`, `javascript:` dan skema lain ditolak). Judul dan blok kode tidak bisa diberi format. Pintasan: Ctrl+B, Ctrl+I, Ctrl+K (tautan), Ctrl+S (simpan).
+   - **Blok kode:** pilih bahasa dari daftar; isinya selalu dirender sebagai teks.
+   - **Gambar:** unggah (jpg/png/webp, maks 5 MB), isi **Teks alternatif** (wajib) dan keterangan (opsional).
+   - **Pindah blok:** tombol **Naik**/**Turun** atau Alt+Panah atas/bawah (tidak ada seret-lepas). **Urungkan**/**Ulangi** (Ctrl+Z, Ctrl+Shift+Z) untuk membatalkan perubahan.
+   - **Tempel:** isi tempelan dibersihkan; hanya format yang didukung editor yang masuk. Paragraf atau judul kosong diabaikan saat simpan.
+   - Maksimal 100 blok per artikel (hitungan di bawah editor). Artikel lama yang memakai `` `kode inline` `` otomatis ditampilkan sebagai kode inline.
+3. Tab **Pratinjau** merender isi seperti di situs (tautan dibuka di tab baru, `rel="noopener noreferrer nofollow"`); blok yang belum valid ditandai dengan tombol **Perbaiki**. Bila simpan gagal, ringkasan "N masalah pada isi artikel" memuat butir "Blok i (...)" yang bisa diklik untuk menuju blok bermasalah.
 4. **Simpan**. Menit baca dihitung otomatis saat simpan (hanya-baca).
 5. Aktifkan: nyalakan switch **Aktif** (di form, atau **Terbitkan** di daftar), konfirmasi dialog. Artikel butuh kategori dan minimal satu blok.
    - `published_at` (tanggal terbit) terisi otomatis **saat pertama kali diaktifkan** dan tidak berubah lagi.

@@ -1,5 +1,8 @@
 # Admin Panel: Arsitektur Informasi & Flow (UX-1)
 
+> **Catatan (2026-11-29, Q59):** bagian editor blok (tambah blok, "Sisipkan di sini", Naik/Turun per blok, Urungkan 8 detik, komponen BlockEditor) **digantikan** oleh editor artikel TipTap. Sumber kebenaran: `docs/admin-guide.md`, `docs/admin-manual-test.md` bagian 13, dan bagian "Editor TipTap…" di `docs/plan/admin-backend.md`. Dokumen ini dipertahankan sebagai riwayat desain.
+
+
 Status: DRAF UX-1. Cakupan: peta halaman, alur utama, sesi, konfirmasi hapus, dan cara membedakan baris khusus-CV dari konten situs. **Tidak** mencakup layout detail, komponen form, editor blok, state loading/kosong/error per field (itu UX-2 dan UX-3).
 
 Sumber: `docs/plan/admin-backend.md` (rev. 8; Q2, Q3, Q4, Q12, Q15, Q18, Q21-Q27, Q35, Q46, Q51), `../portfolio-api/docs/database.md`, `CLAUDE.md`.

@@ -14,7 +14,8 @@ Sumber: `docs/design/admin-panel.md`, `docs/design/admin-forms.md`, `../portfoli
 
 - Dashboard baru berisi email sesi, tiga pintasan, dan kartu "Segera". Hitungan aktif/draf, kesiapan CV, dan draf terbaru belum ada.
 - Halaman Pengaturan CV belum punya seksi "Kelengkapan CV" (checklist). Kelengkapan hanya muncul sebagai daftar saat unduh gagal 409.
-- Reorder hanya lewat tombol Naik/Turun; tidak ada pegangan seret.
+- Reorder hanya lewat tombol Naik/Turun; tidak ada pegangan seret (termasuk di editor artikel: blok dipindah dengan tombol Naik/Turun toolbar atau Alt+Panah atas/bawah).
+- Editor artikel adalah satu area TipTap (bukan daftar blok); "Blok i" di pesan error = urutan blok hasil konversi ke API. Paragraf/judul kosong tidak dikirim (diabaikan), jadi tidak menimbulkan error.
 - Menerbitkan tulisan lewat switch Aktif/Draf (dan konfirmasi), bukan tombol "Terbitkan" terpisah di form.
 - Unduh CV (publik dan lengkap) di admin memakai `fetch` lalu blob, bukan tautan navigasi.
 
@@ -326,34 +327,39 @@ Daftar `/admin/tech-stack`.
 - [ ] **13.2.7** Simpan draf dengan minimal satu blok paragraf. -> Toast "Tulisan disimpan"; URL ke `/admin/blog/<id>`; "Menit baca" kini "N menit (dihitung otomatis saat simpan)" (N >= 1).
 - [ ] **13.2.8** Buka `/blog/<slug>` di situs publik (draf). -> 404/tidak ditemukan (draf tidak tampil); `/blog` tidak memuatnya.
 
-### 13.3 Editor blok
+### 13.3 Editor artikel (TipTap)
 
-- [ ] **13.3.1** Tab Edit: periksa notice. -> "Artikel bersifat publik. Jangan menempel kredensial, token, atau data internal...". Editor kosong menampilkan "Belum ada isi. Tambah blok pertama."
-- [ ] **13.3.2** Klik "Tambah blok". -> Daftar tujuh tipe: Paragraf, Judul bagian (H2), Judul sub-bagian (H3), Daftar, Kode, Kutipan, Gambar; Esc menutup dan fokus kembali ke pemicu.
-- [ ] **13.3.3** Tambah satu blok tiap tipe. -> Blok baru kosong; fokus pindah ke input pertamanya; diumumkan "Blok N <tipe> ditambahkan"; header "Blok N - <Nama>".
-- [ ] **13.3.4** Paragraf: tulis teks dengan `` `kode inline` ``. -> Petunjuk backtick tampil; hitung karakter muncul mendekati batas/saat fokus.
-- [ ] **13.3.5** Daftar: tambah/hapus item, Naik/Turun item. -> Berfungsi; minimal 1 item; item kosong -> error.
-- [ ] **13.3.6** Kode: pilih Bahasa (Teks polos, Bash/shell, JavaScript, JSX, JSON, HTTP, Nginx, SQL, YAML, HTML, CSS). -> Default `text`; isi kode berupa textarea monospace tanpa wrap; Tab memindah fokus (tidak menjebak).
-- [ ] **13.3.7** Gambar: unggah gambar, isi Teks alternatif dan Keterangan. -> Pratinjau di blok; Teks alternatif wajib (simpan tanpa alt -> error pada alt blok itu).
-- [ ] **13.3.8** "Sisipkan di sini" di antara blok. -> Blok baru masuk di posisi itu (terlihat saat hover/fokus di desktop).
-- [ ] **13.3.9** Naik/Turun blok. -> Urutan berubah, fokus tetap pada tombol yang sama, diumumkan "Blok N (Tipe) pindah ke posisi X dari Y"; tombol blok pertama/terakhir `aria-disabled`.
-- [ ] **13.3.10** Hapus blok. -> Blok hilang segera; status "Blok N (Tipe) dihapus." dengan tombol "Urungkan" selama ~8 detik; fokus pindah ke blok sebelah.
-- [ ] **13.3.11** Klik "Urungkan". -> Blok kembali ke posisi semula.
-- [ ] **13.3.12** Tambah blok sampai batas maksimum (jumlah di sisi kanan "N/100"). -> Tombol "Tambah blok" dan "Sisipkan di sini" nonaktif dengan teks "Batas 100 blok tercapai" (opsional: cukup bila praktis).
+Satu area teks dengan toolbar "Format artikel" (grup: Blok, Format teks, Struktur, Posisi blok, Riwayat). Tidak ada tombol "Tambah blok", "Sisipkan di sini", pemilih tipe blok, atau seret-lepas.
+
+- [ ] **13.3.1** Tab Edit: periksa notice dan bantuan. -> "Artikel bersifat publik. Jangan menempel kredensial, token, atau data internal..."; editor kosong menampilkan placeholder "Mulai menulis artikel..."; di bawah editor ada baris pintasan (Ctrl+B, Ctrl+I, Ctrl+K, Alt+Panah atas/bawah) dan hitungan "N/100 blok".
+- [ ] **13.3.2** Periksa toolbar. -> Pilihan "Jenis blok" (Paragraf, Judul bagian (H2), Judul sub-bagian (H3)); tombol Tebal (B), Miring (I), Kode inline, Tautan; Daftar, Kutipan, Kode, Gambar; Naik, Turun; Urungkan, Ulangi. Tombol toggle ber-`aria-pressed` mengikuti posisi kursor.
+- [ ] **13.3.3** Paragraf, H2, H3: ketik teks, ganti lewat pilihan "Jenis blok". -> Tampilan berubah; H2/H3 tidak bisa diberi bold/italic/kode/tautan (tombol format `aria-disabled`).
+- [ ] **13.3.4** Daftar: klik "Daftar", ketik dua item dengan Enter, Enter pada item kosong untuk keluar. -> Daftar poin satu tingkat; Tab tidak membuat sub-daftar dan tidak menjebak fokus; Shift+Enter tidak menambah baris di dalam item.
+- [ ] **13.3.5** Kutipan: klik "Kutipan", ketik dua paragraf. -> Blockquote; muncul sebagai satu blok kutipan.
+- [ ] **13.3.6** Blok kode: klik "Kode". -> Muncul pilihan "Bahasa blok kode" (Teks polos, Bash/shell, JavaScript, JSX, JSON, HTTP, Nginx, SQL, YAML, HTML, CSS), default `text`; isi monospace; tombol format teks dan tautan nonaktif; Tab tidak menjebak fokus.
+- [ ] **13.3.7** Gambar: klik "Gambar", pilih berkas valid. -> Tombol "Mengunggah...", lalu blok gambar dengan pratinjau; fokus pindah ke "Teks alternatif (wajib)"; "Keterangan gambar (opsional)" tersedia; "Hapus gambar" menghapus blok. Alt kosong -> kolom berborder tebal.
+- [ ] **13.3.8** Pilih GIF/PDF/>5 MB lewat tombol "Gambar". -> Pesan error di bawah editor seperti 7.6-7.8; tidak ada blok gambar baru.
+- [ ] **13.3.9** Pindah blok: kursor di satu paragraf, klik "Naik"/"Turun" dan tekan Alt+Panah atas/bawah. -> Blok berpindah; diumumkan "Blok dipindah ke posisi X dari Y"; di blok paling atas/bawah diumumkan "Sudah di blok paling atas/bawah". Blok gambar yang dipilih juga bisa dipindah.
+- [ ] **13.3.10** Seret blok dengan mouse (teks atau gambar). -> Tidak ada pegangan seret; tidak ada pemindahan lewat seret.
+- [ ] **13.3.11** Undo/redo: ketik, hapus, klik "Urungkan" lalu "Ulangi"; coba Ctrl+Z dan Ctrl+Shift+Z. -> Perubahan dibatalkan/diulang; tombol `aria-disabled` bila tidak ada riwayat. Tidak ada lagi tombol "Urungkan" per blok yang dihapus.
+- [ ] **13.3.12** Pintasan: Ctrl+B, Ctrl+I, Ctrl+K pada seleksi; Ctrl+S di editor. -> Tebal, miring, dialog tautan; Ctrl+S menyimpan form (dialog simpan browser tidak muncul).
+- [ ] **13.3.13** Batas blok: perbanyak blok sampai 100 (opsional: cukup bila praktis; tempel banyak paragraf). -> Hitungan "100/100 blok"; muncul "Batas 100 blok tercapai. Gabungkan atau hapus blok sebelum menambah yang baru."; Enter/tempel/sisip gambar yang menambah blok ditolak.
 
 ### 13.4 Error 422 per blok dan validasi
 
-- [ ] **13.4.1** Biarkan satu blok paragraf kosong, "Simpan". -> Error di blok itu ("Blok N (Paragraf): ..."), ringkasan di atas, blok berborder tebal, fokus ke blok bermasalah.
-- [ ] **13.4.2** Blok Gambar tanpa alt (dan/atau tanpa gambar). -> Error di blok itu (`content.N.alt` / `src`), ditampilkan di bawah field yang tepat.
-- [ ] **13.4.3** Di ringkasan error, klik tautan item. -> Fokus pindah ke field/blok yang dimaksud.
+- [ ] **13.4.1** Sisipkan paragraf/judul kosong di sela isi, lalu "Simpan". -> Blok kosong diabaikan (tidak dikirim, tidak ada error); simpan berhasil. Bila seluruh isi kosong dan status Aktif -> lihat 13.4.4.
+- [ ] **13.4.2** Sisipkan gambar, biarkan Teks alternatif kosong, "Simpan". -> Ringkasan "N masalah pada isi artikel" (`role="alert"`) berisi butir seperti "Blok 4 (Gambar): Teks alternatif: ..."; node gambar bergaris tepi; tidak ada request tersimpan bila gagal di klien.
+- [ ] **13.4.3** Klik butir "Blok i" di ringkasan error. -> Editor menggulir ke node yang dimaksud dan menyorotnya sesaat (untuk gambar, fokus ke kolom alt/keterangan bila errornya di sana).
 - [ ] **13.4.4** Aktifkan tulisan tanpa blok sama sekali. -> Ditolak (422 `content`) dengan pesan; status tetap Draf.
+- [ ] **13.4.5** (Opsional, API/devtools) Kirim `content` dengan mark salah (mis. link `http://` atau `to` melewati panjang teks) lewat `PUT /api/admin/blog-posts/<id>` dengan cookie sesi dan header CSRF. -> 422 dengan error berjalur `content.<i>.marks.<j>.href` / `.to` (juga `content.<i>.items.<k>.marks.<j>...` untuk item daftar); bila dikembalikan ke UI, ringkasan menunjuk "Blok i" yang benar dan bisa diklik.
 
 ### 13.5 Pratinjau
 
 - [ ] **13.5.1** Klik tab "Pratinjau". -> Tampil judul, kategori, ringkasan, dan isi dirender sama dengan situs (`PostContent`); teks "Menit baca dihitung ulang saat disimpan."
-- [ ] **13.5.2** Pratinjau saat ada blok belum valid. -> Kotak putus-putus "Blok N (Tipe) belum valid: <alasan>" dengan tombol "Perbaiki".
-- [ ] **13.5.3** Klik "Perbaiki". -> Kembali ke tab Edit dan fokus ke blok itu.
+- [ ] **13.5.2** Pratinjau saat ada blok belum valid (mis. gambar tanpa alt). -> Kotak putus-putus "Blok N (Tipe) belum valid: <alasan>" dengan tombol "Perbaiki".
+- [ ] **13.5.3** Klik "Perbaiki". -> Kembali ke tab Edit dan fokus/sorot ke blok itu.
 - [ ] **13.5.4** Pratinjau memuat H3 dan gambar. -> Keduanya tampil (tidak hilang diam-diam).
+- [ ] **13.5.5** Pratinjau memuat teks bold, miring, kode inline, dan tautan (lihat 13.9). -> Keempatnya tampil; tautan https dirender sebagai `<a>` dengan `target="_blank"` dan `rel="noopener noreferrer nofollow"`.
 
 ### 13.6 Aktifkan, published_at, slug lock
 
@@ -374,11 +380,34 @@ Daftar `/admin/tech-stack`.
 - [ ] **13.7.5** Kode dengan karakter `&lt;` dan `&amp;` literal. -> Tampil apa adanya (tidak di-decode).
 - [ ] **13.7.6** Blok Gambar dengan alt berisi tanda kutip dan `<`. -> Atribut alt aman; tidak merusak markup.
 - [ ] **13.7.7** Setelah selesai, hapus atau nonaktifkan tulisan uji. -> Tidak tampil lagi di situs.
+- [ ] **13.7.8** Artikel lama (mis. salah satu artikel seed yang sudah aktif; jangan diubah) dibuka di `/blog/<slug>`. -> Tampil identik seperti sebelum editor baru (paragraf, `kode inline`, daftar, kutipan, kode, gambar); tidak ada backtick tersisa yang salah render.
+- [ ] **13.7.9** Tulisan uji aktif berisi bold, miring, kode inline, dan tautan https (lihat 13.9.1-13.9.4), buka di situs. -> Tampil benar; tautan membuka tab baru, `rel="noopener noreferrer nofollow"`; tidak ada `dangerouslySetInnerHTML`/HTML mentah (cek Elements).
 
 ### 13.8 Hapus tulisan
 
 - [ ] **13.8.1** "Hapus tulisan" pada tulisan uji Aktif. -> Dialog dengan "Tulisan hilang dari situs, beserta seluruh isinya.", tidak bisa dibatalkan, opsi "Nonaktifkan saja".
 - [ ] **13.8.2** Hapus. -> Kembali ke daftar; URL `/blog/<slug>` 404.
+
+### 13.9 Marks inline, paste, dan blok lama
+
+Gunakan tulisan uji draf. Batas: maks 100 marks per blok/item (`meta.limits.blog.marksMax`); `href` maks 2048 karakter.
+
+- [ ] **13.9.1** Pilih kata, klik "B" (atau Ctrl+B), lalu klik lagi. -> Kata menjadi tebal (tombol `aria-pressed`), lalu kembali normal.
+- [ ] **13.9.2** Pilih kata, klik "I" (atau Ctrl+I). -> Miring; pratinjau (13.5.5) dan situs setelah simpan menampilkan miring.
+- [ ] **13.9.3** Pilih kata, klik "</>" (Kode inline). -> Tampil monospace; mark kode tidak digabung dengan bold/italic/tautan di editor (perilaku default); setelah simpan dan buka ulang, kode inline tetap ada.
+- [ ] **13.9.4** Pilih kata, klik "Tautan" (atau Ctrl+K), isi `https://example.com`, "Terapkan". -> Teks bertautan; kursor di dalam tautan lalu Ctrl+K menampilkan dialog "Ubah tautan" dengan "Hapus tautan"; tanpa seleksi, alamat disisipkan sebagai teks bertautan.
+- [ ] **13.9.5** Di dialog tautan isi `contoh.com`. -> Diterima sebagai `https://contoh.com`.
+- [ ] **13.9.6** Di dialog tautan isi `http://example.com`, lalu `javascript:alert(1)`, `data:text/html,x`, `//evil.com`, `mailto:a@b.c`, `https://user:pass@example.com`, dan alamat dengan spasi. -> Semuanya ditolak dengan pesan "Gunakan alamat https:// yang valid, tanpa spasi atau username/password"; dialog tetap terbuka; kosong -> "Alamat tautan wajib diisi".
+- [ ] **13.9.7** Tombol "Tautan" dan Ctrl+K di dalam H2/H3 atau blok kode. -> Tidak membuka dialog (nonaktif).
+- [ ] **13.9.8** Tempel HTML berbahaya (mis. dari halaman uji: `<script>alert(1)</script>`, `<img src=x onerror=alert(1)>`, `<iframe src=...>`, `<a href="javascript:alert(1)">x</a>`, `<a href="http://example.com">x</a>`, teks ber-`style`). -> Tidak ada alert; elemen aktif/`<img>` asing/`<iframe>` tidak masuk; link `javascript:`/`http:` menjadi teks biasa; gaya inline dibuang. Tempel teks dari situs lain berformat tebal/miring -> hanya bold/italic/tautan https yang dikenal skema yang tersisa.
+- [ ] **13.9.9** Tempel isi dengan judul H1/H4, daftar bernomor, tabel, atau garis pemisah. -> Disaring ke tipe yang didukung (paragraf/teks); tidak ada elemen di luar skema.
+- [ ] **13.9.10** Offset setelah trim: ketik paragraf `   halo dunia   ` (spasi di tepi) dan beri bold pada "dunia"; simpan lalu buka ulang (atau lihat respons di Network). -> `text` ter-trim `halo dunia`; mark bold tepat pada "dunia" (offset bergeser, bukan 422 "text" dan bukan bergeser ke kata lain). Ulangi dengan emoji sebelum kata bermark -> offset benar, tanpa 422.
+- [ ] **13.9.11** Mark yang seluruh cakupannya adalah spasi tepi (mis. bold hanya pada spasi di ujung). -> Mark dibuang otomatis; simpan berhasil.
+- [ ] **13.9.12** Dua tautan bersebelahan/tumpang tindih. -> Tautan tidak tumpang tindih saat dikirim (tidak ada 422 `marks`).
+- [ ] **13.9.13** Muat tulisan lama yang punya `` `kode inline` `` (blok tanpa `marks`; mis. salah satu artikel seed, jangan disimpan bila bukan uji). -> Backtick dimuat sebagai teks kode inline (tanpa tanda backtick di editor). Bila disimpan (pada salinan/tulisan uji), blok p/item list/quote selalu terkirim dengan `marks` (cek Network: `"marks":[...]`, kode inline = mark `code`); di situs tampilan tetap sama.
+- [ ] **13.9.14** Item daftar dan kutipan berisi bold/tautan. -> Tersimpan dan tampil di pratinjau/situs; Shift+Enter di item daftar tidak menambah baris.
+- [ ] **13.9.15** Buka kembali tulisan yang disimpan dengan marks. -> Marks tampil sama di editor (bold, miring, kode, tautan).
+- [ ] **13.9.16** Konten dengan teks sangat panjang (opsional). -> Mendekati batas 80.000 karakter JSON (termasuk marks) -> 422 `content`; di atas ~100 KB body -> 413 (perilaku lama).
 
 ## 14. Pengaturan CV (`/admin/cv`)
 
@@ -481,6 +510,10 @@ Muat ulang tab situs setelah tiap perubahan (situs membaca API saat dimuat).
 - [ ] **18.1.4** Item aktif sidebar. -> Bertanda `aria-current="page"` (cek Elements) dan teks tebal.
 - [ ] **18.1.5** Ctrl+S di form (proyek, journey, tech stack, tulisan, seksi pengaturan). -> Menyimpan; dialog simpan browser tidak muncul.
 - [ ] **18.1.6** Seluruh alur tanpa mouse: login, buka daftar, buka form, simpan, hapus dengan dialog. -> Semua bisa dicapai lewat keyboard.
+- [ ] **18.1.7** Fokus halus di admin: Tab ke input teks, textarea, select, lalu ke tombol, tautan, switch. -> Kontrol isian berborder `ink` (warna teks) plus ring 1px; tombol/tautan beroutline 1px dengan offset 2px hanya pada fokus keyboard (`:focus-visible`), tidak muncul saat klik mouse; tetap terlihat di tema gelap dan terang. Dengan `forced-colors` (Windows High Contrast) fokus tetap terlihat.
+- [ ] **18.1.8** Fokus di area editor artikel: Tab ke toolbar, ke area "Isi artikel", ke kolom alt/keterangan gambar, ke dialog tautan. -> Semua mendapat gaya fokus halus yang sama (area editor: border/outline 1px; tidak ada outline tebal bawaan browser); toolbar berperan `toolbar` dan area `textbox` (cek Elements/pembaca layar); fokus tidak terjebak di editor (Tab keluar); tombol toolbar yang berubah status tetap memegang fokus (`aria-disabled`, bukan `disabled`).
+- [ ] **18.1.9** Dialog tautan: buka dengan Ctrl+K, Tab berputar di dalam, Esc menutup. -> Fokus awal di kolom alamat, kembali ke editor setelah ditutup; error tampil `role="alert"`.
+- [ ] **18.1.10** Fokus situs publik tidak berubah (Tab di `/` dan `/blog`). -> Gaya fokus publik sama seperti sebelum perubahan; gaya halus hanya berlaku di `[data-admin]`.
 
 ### 18.2 Reorder Naik/Turun
 
@@ -504,8 +537,9 @@ Muat ulang tab situs setelah tiap perubahan (situs membaca API saat dimuat).
 - [ ] **18.4.3** DevTools lebar 360px, buka `/admin`. -> Sidebar menjadi drawer: bilah atas dengan tombol "Buka menu" (`aria-expanded`), "Admin", "Lihat situs".
 - [ ] **18.4.4** Buka drawer. -> Fokus ke "Tutup menu"; Esc/klik latar menutup; berpindah halaman menutup drawer otomatis.
 - [ ] **18.4.5** Daftar proyek/tech stack/journey/tulisan di 360px. -> Baris menyusun ulang (judul, meta, badge, toggle, Ubah); tidak ada scroll horizontal pada halaman (hanya FilterChips/blok kode yang boleh).
-- [ ] **18.4.6** Form di 360px. -> Satu kolom, bilah aksi lengket di bawah (Batal/Simpan), target sentuh min. 44px, input tidak memicu zoom.
-- [ ] **18.4.7** Editor blok di 360px. -> Tombol "Sisipkan di sini" selalu terlihat; Naik/Turun/Hapus dapat ditekan.
+- [ ] **18.4.6** Form di 360px. -> Satu kolom, bilah aksi lengket di bawah (Batal/Simpan), target sentuh min. 44px (tombol admin `min-h-11`), input tidak memicu zoom.
+- [ ] **18.4.7** Editor artikel di 360px. -> Toolbar membungkus ke beberapa baris tanpa scroll horizontal halaman; tombol toolbar dan pilihan "Jenis blok" min. 44px; Naik/Turun, Urungkan/Ulangi, Gambar dapat ditekan; dialog tautan terbaca dan bisa dioperasikan.
+- [ ] **18.4.9** Ukuran kontrol admin di lebar >= `sm` (640px). -> Tombol admin ~34px, field ~38px, tombol toolbar editor ~32px (min-h-8); di bawah `sm` 44px (field 50px). Tombol/komponen publik tidak berubah ukurannya.
 - [ ] **18.4.8** Tema terang (ThemeToggle di sidebar). -> Seluruh admin terbaca; teks, badge, dan batas kontras memadai.
 
 ## 19. Keamanan

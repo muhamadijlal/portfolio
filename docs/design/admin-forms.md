@@ -1,5 +1,8 @@
 # Admin Panel: Layout & Komponen Form (UX-2)
 
+> **Catatan (2026-11-29, Q59):** bagian editor blok (tambah blok, "Sisipkan di sini", Naik/Turun per blok, Urungkan 8 detik, komponen BlockEditor) **digantikan** oleh editor artikel TipTap. Sumber kebenaran: `docs/admin-guide.md`, `docs/admin-manual-test.md` bagian 13, dan bagian "Editor TipTap…" di `docs/plan/admin-backend.md`. Dokumen ini dipertahankan sebagai riwayat desain.
+
+
 Status: DRAF UX-2. Melanjutkan `docs/design/admin-panel.md` (UX-1: peta halaman, alur, sesi, konfirmasi, lensa Situs/CV). Dokumen ini menetapkan **layout desktop dan mobile, pola daftar, form per entitas, editor blok, form pengaturan, dan inventaris komponen**. Tidak ada kode aplikasi. State loading/kosong/error/sukses secara rinci menjadi UX-3; di sini hanya state yang membentuk struktur form.
 
 Sumber: `CLAUDE.md`, `docs/plan/admin-backend.md` (rev. 8; Q6, Q15, Q16, Q22-Q27, Q33-Q37, Q46-Q48, A17), `docs/design/admin-panel.md`, `../portfolio-api/docs/database.md`, serta kode `src/components/common/*`, `src/features/blog/components/PostContent.jsx`, `src/styles/globals.css`.

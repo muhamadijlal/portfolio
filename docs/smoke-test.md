@@ -51,7 +51,7 @@ Memeriksa jalur paling berisiko (auth, akses tanpa login, toggle aktif, upload, 
 ## E. Membuat dan mengubah konten (data uji)
 
 - [ ] **13.** Buat proyek `ZZ-uji-proyek` (semua wajib terisi) lalu "Simpan draf". -> Toast tersimpan; URL ke `/admin/projects/<id>`; status Draf; tidak tampil di `/projects`. → 11.4.17
-- [ ] **14.** Buat kategori `ZZ-uji-kategori` (`/admin/blog/categories`), lalu tulisan `ZZ-uji-tulisan` dengan kategori itu dan satu blok paragraf, simpan sebagai draf. -> Kategori terbuat (nama/slug ganda -> 409); tulisan tersimpan, "Menit baca" terhitung otomatis; `/blog/zz-uji-tulisan` 404. → 12.6, 12.7, 13.2.7, 13.2.8
+- [ ] **14.** Buat kategori `ZZ-uji-kategori` (`/admin/blog/categories`), lalu tulisan `ZZ-uji-tulisan` dengan kategori itu dan satu paragraf di editor, simpan sebagai draf. -> Kategori terbuat (nama/slug ganda -> 409); tulisan tersimpan, "Menit baca" terhitung otomatis; `/blog/zz-uji-tulisan` 404. → 12.6, 12.7, 13.2.7, 13.2.8
 
 ## F. Toggle aktif dan efeknya di situs publik
 
@@ -61,10 +61,12 @@ Memeriksa jalur paling berisiko (auth, akses tanpa login, toggle aktif, upload, 
 
 ## G. Validasi strict
 
-- [ ] **18.** Simpan form proyek kosong (slug `Slug Salah`/`a--b`) dan tulisan dengan paragraf kosong serta blok Gambar tanpa alt. -> Error per field/blok (422), ringkasan, fokus ke yang pertama; aktifkan tulisan tanpa blok ditolak. → 11.4.2, 11.4.5, 13.4.1, 13.4.2, 13.4.4
+- [ ] **18.** Simpan form proyek kosong (slug `Slug Salah`/`a--b`) dan tulisan dengan gambar tanpa Teks alternatif (paragraf kosong diabaikan, bukan error). -> Error per field/blok (422), ringkasan "Blok i" yang bisa diklik, fokus ke yang pertama; aktifkan tulisan tanpa isi ditolak. → 11.4.2, 11.4.5, 13.4.1-13.4.4
 - [ ] **19.** Dengan cookie sesi valid (Copy as cURL dari DevTools): `PATCH /api/admin/projects/<id>` body `{ "title": "x" }`, dan kirim JSON >100 kb. -> 422 "Field tidak dikenal" dan 413 `PAYLOAD_TOO_LARGE`. → 19.21, 19.22
 - [ ] **20.** Ubah slug tulisan Aktif lewat curl; di form proyek Draf pakai slug yang sudah dipakai proyek lain. -> Slug Aktif ditolak 422 `details.slug` (terkunci); slug ganda -> error 409 di field Slug. → 13.6.7, 11.5.6
-- [ ] **21.** Isi `javascript:alert(1)` pada URL tautan proyek; isi `<script>alert(1)</script>` pada paragraf dan blok kode (`html`) tulisan uji, lihat di situs. -> Tautan ditolak 422; konten tampil sebagai teks literal, tidak ada alert. → 11.4.15, 13.7.2, 13.7.3
+- [ ] **21.** Isi `javascript:alert(1)` pada URL tautan proyek; ketik `<script>alert(1)</script>` pada paragraf dan blok kode (`html`) tulisan uji, lihat di situs. -> Tautan ditolak 422; konten tampil sebagai teks literal, tidak ada alert. → 11.4.15, 13.7.2, 13.7.3
+- [ ] **21a.** Di editor tulisan uji: beri bold, miring, kode inline, dan tautan `https://example.com`; coba tautan `http://example.com` dan `javascript:alert(1)` di dialog Tautan; tempel HTML berbahaya (`<script>`, `<img onerror>`, `<a href="javascript:...">`). Simpan, aktifkan, buka di situs. -> Tautan http/javascript ditolak di dialog; tempelan berbahaya tidak masuk; bold/miring/kode/tautan tampil benar, tautan `target="_blank"` `rel="noopener noreferrer nofollow"`; artikel lama tampil tidak berubah. → 13.9.1-13.9.8, 13.7.8, 13.7.9
+- [ ] **21b.** Tab keyboard melalui form tulisan dan editor (toolbar, area isi, alt gambar, dialog Ctrl+K). -> Fokus halus 1px terlihat di semua kontrol; tombol admin 44px di mobile, 34-38px di desktop. → 18.1.7-18.1.9, 18.4.9
 
 ## H. CV dua varian
 
