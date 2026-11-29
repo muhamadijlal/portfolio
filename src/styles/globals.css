@@ -196,3 +196,32 @@
 .token.selector,
 .token.important,
 .token.atrule { color: var(--color-ink); font-weight: 600; }
+
+/*
+ * Fokus keyboard khusus admin (diskop [data-admin], dipasang di AdminLayout dan LoginLayout; <dialog> ada di dalamnya).
+ * Sengaja TANPA @layer agar mengalahkan utilitas focus-visible:outline-* yang berlayer. Situs publik tidak terpengaruh.
+ * Kontrol isian: ring 1px berwarna ink (border + box-shadow), bukan outline. Tombol/tautan/chip: outline 1px offset 2px.
+ */
+[data-admin] :is(input:not([type="checkbox"], [type="radio"]), textarea, select, [contenteditable]:not([contenteditable="false"])):focus-visible {
+  outline: none;
+  border-color: var(--color-ink);
+  box-shadow: 0 0 0 1px var(--color-ink);
+}
+[data-admin] :is(button, a[href], summary, [role="button"], [role="radio"], [tabindex]:not([tabindex="-1"]), input[type="checkbox"], input[type="radio"]):focus-visible,
+[data-admin] [class*="has-focus-visible"]:has(:focus-visible) {
+  outline: 1px solid var(--color-ink);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  [data-admin] :is(input:not([type="checkbox"], [type="radio"]), textarea, select, [contenteditable]:not([contenteditable="false"])):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 0;
+    border-color: Highlight;
+    box-shadow: none;
+  }
+  [data-admin] :is(button, a[href], summary, [role="button"], [role="radio"], [tabindex]:not([tabindex="-1"]), input[type="checkbox"], input[type="radio"]):focus-visible,
+  [data-admin] [class*="has-focus-visible"]:has(:focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+}
