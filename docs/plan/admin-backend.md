@@ -667,3 +667,41 @@ Pertanyaan UX-1: telepon hanya di Pengaturan CV; hapus tanpa undo (undo = peruba
 5. Komponen admin di `features/admin/` (lazy-load); 8 ikon baru; `CodeLangSelect` = `<select>` dengan allowlist (default Q37: text, bash, js, jsx, json, http, nginx, sql, yaml, html, css; final ditentukan backend).
 6. Tautan sosial baru dibatasi ke key ber-ikon (linkedin, github, email); sosial lain mengubah tampilan publik → perlu persetujuan pemilik.
 **Catatan untuk tim:** `Button` perlu `disabled`/`aria-busy` + ukuran `sm` (FE); `PostContent` belum mengenal `h3`/`image` (FE-6); BE perlu mengekspos batas + allowlist bahasa dan error 422 berjalur `content.<i>.<field>` (BE-4b); BE-5 butuh reorder batch per kelompok untuk lensa CV.
+
+### BE-3 (2026-11-29) — selesai (commit bersama BE-2 karena berbagi `src/routes/index.js`)
+Endpoint GET `/api/...`: `projects` (`?featured=true`, `/types`, `/:slug` → `{project,next}`), `blog` (`?limit=N`, `/categories`, `/:slug?related=N`), `about`, `tech-stack`, `journey`, `principles`, `site-settings`. 28 tes (20 fixture + 8 terhadap DB lokal dalam transaksi yang di-rollback).
+1. "Terbaru" = `GET /blog?limit=N` (tanpa `/blog/latest`). `/blog/categories` hanya kategori yang punya tulisan aktif.
+2. Validasi query manual (zod belum terpasang) → 422 standar. Rute `types`/`categories` sebelum `:slug` (slug bernama sama akan bentrok; kemungkinan kecil).
+3. `site_settings` belum ada → 404. Urutan: `sort_order` lalu `id`; blog `published_at` desc lalu `id` desc.
+4. Journey mengirim `startDate`/`endDate` (YYYY-MM-DD; null = Present); `isCurrent` tidak dikirim (Q7); aturan tampilan per kind (Q47/Q52) di `docs/api.md`.
+5. Telepon dan kolom CV tidak bocor (select eksplisit di repository + whitelist di service; diuji).
+6. Perbedaan dari mock yang disengaja: `id` = id DB sebagai string; en dash pendidikan (Q47); properti tambahan `image`/`gallery`/`coverImage`; `links` kosong = `[]`.
+7. Untuk DB-4: `/api/blog` = `[]` dan `/api/projects` tanpa p7 sampai pemilik mengaktifkan (lihat pertanyaan terkumpul).
+
+### BE-2 + BE-2b (2026-11-29) — selesai, 74 tes lulus (termasuk BE-3); kontrak di `../portfolio-api/docs/auth.md`
+Endpoint: `POST /api/auth/login|refresh|logout|change-password`, `GET /api/auth/me`. Untuk BE-4+: pakai `adminGuard` (`src/middlewares/auth.middleware.js` = CSRF → authenticate → `authorize('ADMIN')`, mengisi `req.user`) dan `parseWith(schema, data)` (`src/utils/validate.js`; field asing → "Field tidak dikenal", error akar di key `_`).
+1. Cookie `access_token` 15 menit path `/`; `refresh_token` 7 hari path `/api/auth`; httpOnly, SameSite=Lax, `Secure` di production. Refresh = JWT dengan `jti`, hanya SHA-256 yang disimpan; rotasi; refresh paralel → satu menang. Access token tidak dicek ke DB.
+2. Rate limit login: hanya percobaan gagal dihitung, default 10/15 menit/IP (`LOGIN_RATE_LIMIT_MAX`, `LOGIN_RATE_LIMIT_WINDOW_MINUTES`); ganti password memakai batas sama.
+3. Pemakaian ulang refresh token yang sudah dicabut → 401 saja (sesi lain tidak ikut dicabut, agar dua tab tidak saling mengeluarkan).
+4. Password lama salah = 422 di `currentPassword` (bukan 401). Password baru 12–72 byte dan beda dari lama; bcrypt cost 12; bcrypt.compare tetap jalan untuk email tak dikenal (waktu konstan); login menghapus refresh token kedaluwarsa.
+5. Secret JWT ≥ 32 karakter, harus beda, bukan placeholder (server menolak start); `.env` lokal berisi secret acak.
+6. CLI `npm run admin:reset-password`: password dari `ADMIN_NEW_PASSWORD` atau prompt tersembunyi; tanpa `--email` hanya jalan bila tepat satu admin; mencabut semua refresh token. Prompt TTY belum diuji otomatis — perlu dicoba sekali di terminal sungguhan.
+**Catatan go-live (BE-11):** pasang `app.set('trust proxy', 1)` di belakang nginx (kalau tidak rate limit melihat IP proxy); access token lama tetap berlaku ≤15 menit di perangkat lain setelah ganti password (pembatalan instan butuh `password_changed_at` + lookup DB — tidak ditambahkan).
+
+### BE-6 + BE-8 (2026-11-29) — selesai (suite 89/89 saat selesai; commit bersama BE-4)
+**BE-6** `POST /api/admin/uploads` → 201 `{url:'/uploads/<uuid>.webp'}` (frontend membentuk URL absolut dari `API_ORIGIN + url`).
+1. Magic bytes (`file-type`), jpg/png/webp, ≤5 MB (batas multer, terpisah dari `BODY_LIMIT`), EXIF dibuang setelah orientasi, WebP, sisi terpanjang ≤2560 px, `limitInputPixels` 40 juta, nama UUID.
+2. Error: >5 MB → 413; tipe terdeteksi tapi tak didukung (GIF/PDF, termasuk ekstensi/MIME palsu) → 415; berkas `.jpg` berisi non-gambar/rusak/pixel bomb → 422 `details.file`; field/jumlah berkas salah → 422; multipart rusak → 400.
+3. `GET /uploads/<uuid>.webp` publik: `nosniff`, CORP `cross-origin`, cache 30 hari immutable; tanpa listing; selain pola UUID.webp → 404. Dipasang di `routes/index.js`.
+**BE-8** `GET`/`PATCH /api/admin/cv-settings` (`no-store`), camelCase: `cvSummary` (1–1200 karakter, satu paragraf), `cvLocation` (1–120), `cvLanguages` (≤10 item, 1–40 karakter, tanpa duplikat, urutan terjaga), `phone` (7–20 karakter, ≥7 digit; hanya admin). PATCH parsial `.strict()`, minimal satu field; tes memakai telepon palsu dan mengembalikan nilai awal. Telepon tidak ada di respons publik (diuji).
+Batas 1200 karakter / 10 bahasa = tebakan wajar; sesuaikan bila CV baru perlu lain. BE-4: schema URL gambar hanya menerima pola `/uploads/<uuid>.webp`.
+
+### FE-2 + FE-2b (2026-11-29) — selesai, `npm run build` sukses tanpa peringatan baru
+Bundle: chunk utama 432,70 → 437,12 kB (gzip 140,97 → 142,48; +4,4 kB dari API react-router bersama, kode admin tidak ikut); chunk lazy `AdminApp` 24,47 kB (gzip 7,74); CSS 50,18 → 54,13 kB (Tailwind memindai seluruh `src`).
+1. `/admin/*` di-`React.lazy` (satu chunk); halaman di `src/pages/admin/`, fitur di `src/features/admin/`; noindex via meta (opsional: header `X-Robots-Tag` di `vercel.json` — konfigurasi deploy, belum diubah).
+2. `AdminPageHeader` sendiri, bukan `PageHeader` common (judul raksasa/animasi publik tak cocok) — penyimpangan kecil dari inventaris UX-2.
+3. `Dialog` = `<dialog>` bawaan; status sesi di store kecil di luar React dengan `reason` (logout/password-changed/abandoned); `Toast`/`LiveRegion` ditunda ke FE-3; hitungan draf sidebar menunggu endpoint daftar.
+4. API client: `credentials:'include'`, `X-Requested-With` pada metode pengubah data, refresh senyap sekali + ulang sekali, dialog "Sesi berakhir" lalu ulang otomatis. Ganti password sukses → sesi berakhir → login dengan pesan (tanpa autologin).
+5. `VITE_API_URL` (default dev `http://localhost:4000`); `.env.example` frontend ditambahkan (`!.env.example` di `.gitignore`). `Button` mendapat `size="sm"` + `disabled`/`aria-busy`; `Icons` +3 ikon. Tampilan publik tidak berubah.
+6. Belum diuji: klik/visual di browser dan login nyata (tanpa alat browser) — diuji lewat fetch tiruan + curl; perlu dicoba sekali oleh pemilik. Teks UI Indonesia (login, dialog sesi, ganti password) = usulan wording.
+7. CORP `/uploads`: sudah `cross-origin` (BE-6), jadi catatan FE-2 tidak perlu tindakan. Tidak ada script lint di `package.json` (eslint tidak terpasang).

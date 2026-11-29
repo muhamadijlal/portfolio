@@ -7,11 +7,24 @@ const VARIANTS = {
   ghost: "text-ink hover:text-soft",
 };
 
-/** Tombol pil: <Link> untuk rute internal, <a> untuk URL/mailto/#, <button> bila tanpa tujuan. */
-export function Button({ to, href, variant = "light", className, children, ...rest }) {
+const SIZES = {
+  md: "px-5 py-2.5 text-sm",
+  sm: "px-4 py-2 text-[13px]",
+};
+
+/** Dinonaktifkan atau sibuk: kontras turun, tanpa hover. Tombol publik tidak pernah memakai ini. */
+const INACTIVE =
+  "disabled:cursor-not-allowed disabled:border-line disabled:bg-transparent disabled:text-dim " +
+  "aria-disabled:cursor-not-allowed aria-disabled:border-line aria-disabled:bg-transparent aria-disabled:text-dim " +
+  "aria-busy:cursor-progress";
+
+/** Tombol pil (size "md" | "sm"; `disabled`, `aria-disabled`, `aria-busy` diberi gaya): <Link> untuk rute internal, <a> untuk URL/mailto/#, <button> bila tanpa tujuan. */
+export function Button({ to, href, variant = "light", size = "md", className, children, ...rest }) {
   const classes = cn(
-    "group inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium transition-colors duration-300",
+    "group inline-flex items-center justify-center gap-2 rounded-full font-medium transition-colors duration-300",
+    SIZES[size],
     VARIANTS[variant],
+    INACTIVE,
     className,
   );
   if (to) return <Link to={to} className={classes} {...rest}>{children}</Link>;

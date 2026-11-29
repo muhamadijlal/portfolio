@@ -4,6 +4,7 @@ export const ROUTES = {
   PROJECT_DETAIL: "/projects/:slug",
   BLOG: "/blog",
   BLOG_DETAIL: "/blog/:slug",
+  ADMIN: "/admin",
 };
 
 /** Bangun URL detail dari slug. */

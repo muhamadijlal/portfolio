@@ -16,6 +16,15 @@ export function MenuIcon({ size = 20 }) {
 export function CloseIcon({ size = 20 }) {
   return (<svg width={size} height={size} viewBox="0 0 24 24" {...base}><path d="M6 6l12 12M18 6 6 18" /></svg>);
 }
+export function LockIcon({ size = 16 }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" {...base}><rect x="5" y="11" width="14" height="9" rx="2" /><path d="M8 11V8a4 4 0 0 1 8 0v3" /></svg>);
+}
+export function AlertIcon({ size = 16 }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" {...base}><path d="M12 4 2.5 20h19L12 4ZM12 10v4.5M12 17.5v.01" /></svg>);
+}
+export function CheckIcon({ size = 16 }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" {...base}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>);
+}
 export function LinkedinIcon({ size = 14 }) {
   return (<svg width={size} height={size} viewBox="0 0 24 24" {...base}><rect x="3" y="3" width="18" height="18" rx="4" /><path d="M8 11v6M8 7.5v.01M12 17v-6M12 13.5a2.5 2.5 0 0 1 5 0V17" /></svg>);
 }
