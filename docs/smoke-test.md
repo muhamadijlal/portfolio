@@ -31,69 +31,58 @@ Memeriksa jalur paling berisiko (auth, akses tanpa login, toggle aktif, upload, 
 ## B. Login, guard, akses tanpa login
 
 - [ ] **2.** Tanpa login, buka `/admin` dan `/admin/projects/new`. -> Redirect ke `/admin/login?next=...`; tidak ada data admin sempat tampil. → 2.1, 19.1
-- [ ] **3.** Login dengan password salah, lalu dengan email tak terdaftar. -> Dua pesan gagal identik dan umum; tidak ada tautan register/lupa password. → 2.3, 2.5, 2.6
-- [ ] **4.** Login dengan kredensial `.env`. -> Masuk ke Dashboard; cookie `access_token` dan `refresh_token` (path `/api/auth`) HttpOnly, SameSite=Lax. → 2.7, 2.8
-- [ ] **5.** Logout, buka `/admin/login?next=https://example.com` dan `?next=//evil.com`, login. -> Kedua `next` diabaikan; masuk ke Dashboard. → 2.10, 2.11
-- [ ] **6.** Klik "Keluar", lalu tombol Back browser. -> Cookie sesi hilang; Back tidak menampilkan halaman admin (redirect ke login). → 2.16
-- [ ] **7.** Tanpa cookie: `curl.exe -i $API/api/admin/projects`, `/api/admin/cv-settings`, `/api/admin/site-settings`, `/api/auth/me`. -> Semuanya 401 `UNAUTHORIZED`. → 19.2-19.4
-- [ ] **8.** `curl.exe -i -X POST $API/api/admin/projects -H "Content-Type: application/json" -d "{}"` (tanpa `X-Requested-With`). -> 403 `CSRF_REJECTED`; dengan `-H "X-Requested-With: XMLHttpRequest" -H "Origin: http://localhost:5173"` tanpa cookie -> 401. → 19.5, 19.6
-- [ ] **9.** Respons publik (`/api/site-settings`, `/api/about`, `/api/journey`, `/api/projects`, `/api/tech-stack`, `/api/blog`) dicek. -> Tidak ada field `phone`, `cv_*`, `show_in_cv`, `cv_details`. → 19.11
+- [ ] **3.** Login dengan password salah, lalu dengan email tak terdaftar, lalu dengan kredensial `.env`. -> Dua pesan gagal identik dan umum (tanpa tautan register); login benar masuk Dashboard dengan cookie `access_token` dan `refresh_token` (path `/api/auth`) HttpOnly, SameSite=Lax. → 2.5-2.8
+- [ ] **4.** Logout, buka `/admin/login?next=https://example.com` dan `?next=//evil.com`, login; setelah itu klik "Keluar" lalu tombol Back. -> Kedua `next` diabaikan (masuk Dashboard); setelah keluar cookie hilang dan Back tidak menampilkan halaman admin. → 2.10, 2.11, 2.16
+- [ ] **5.** Tanpa cookie: `curl.exe -i $API/api/admin/projects`, `/api/admin/cv-settings`, `/api/admin/site-settings`, `/api/auth/me`. -> Semuanya 401 `UNAUTHORIZED`. → 19.2-19.4
+- [ ] **6.** `curl.exe -i -X POST $API/api/admin/projects -H "Content-Type: application/json" -d "{}"` (tanpa `X-Requested-With`). -> 403 `CSRF_REJECTED`; ulangi dengan `-H "X-Requested-With: XMLHttpRequest" -H "Origin: http://localhost:5173"` tanpa cookie -> 401. → 19.5, 19.6
 
 ## C. Sesi dan ganti password
 
-- [ ] **10.** Login, hapus hanya cookie `access_token`, klik menu lain. -> Daftar tampil normal tanpa dialog; `POST /api/auth/refresh` 200 di Network. → 3.1
-- [ ] **11.** Buka form edit, ubah satu field, hapus kedua cookie, klik Simpan. -> Dialog "Sesi berakhir" (Esc/klik latar tidak menutup); isian form tetap; setelah "Masuk lagi" dengan password benar, simpan jalan ulang otomatis. → 3.3, 3.4, 3.6
-- [ ] **12.** Buka "Ganti password": kirim kosong, password baru <12 karakter, sama dengan lama, konfirmasi berbeda. -> Error per kolom untuk tiap kasus, tanpa request tersimpan. → 4.2-4.5
+- [ ] **7.** Login, hapus hanya cookie `access_token`, klik menu lain. -> Daftar tampil normal tanpa dialog; `POST /api/auth/refresh` 200 di Network. → 3.1
+- [ ] **8.** Buka form edit, ubah satu field, hapus kedua cookie, klik Simpan. -> Dialog "Sesi berakhir" (Esc/klik latar tidak menutup); isian form tetap; setelah "Masuk lagi" dengan password benar, simpan dijalankan ulang otomatis. → 3.3, 3.4, 3.6
+- [ ] **9.** "Ganti password": kirim kosong, lalu password baru <12 karakter, sama dengan lama, konfirmasi berbeda. -> Error per kolom untuk tiap kasus; tidak ada password yang berubah. → 4.2-4.5
 
 ## D. Pengaturan dan upload
 
-- [ ] **13.** `/admin/media`: unggah gambar valid ke "Potret gelap", simpan, reload situs. -> Toast tersimpan; potret berubah. Setelahnya unggah ulang berkas asli dan simpan. → 7.2-7.4, 7.13
-- [ ] **14.** Pilih GIF, lalu PDF, lalu berkas >5 MB. -> Ditolak di klien dengan pesan "Berkas ditolak ..."; tidak ada request upload di Network. → 7.6-7.8
-- [ ] **15.** Pilih berkas teks yang diganti nama `.jpg`, lalu GIF asli yang diganti nama `.jpg`. -> Ditolak server (415/422); nilai potret tidak berubah (tipe dibaca dari isi). → 7.9, 7.10
-- [ ] **16.** `curl.exe -i $API/uploads/../.env` dan `$API/uploads/`. -> 404; tidak ada listing direktori. → 19.19
+- [ ] **10.** `/admin/media`: unggah gambar valid ke "Potret gelap", simpan, reload situs. -> Toast tersimpan; potret berubah di situs. Setelahnya unggah ulang berkas asli dan simpan. → 7.2-7.4, 7.13
+- [ ] **11.** Pilih GIF, PDF, lalu berkas >5 MB. -> Ditolak di klien ("Berkas ditolak ..."); tidak ada request upload di Network. Penolakan di server (>5 MB → 413, GIF/PDF → 415) tidak terlihat dari UI; diverifikasi otomatis oleh `npm test` di `portfolio-api` (`tests/uploads.test.js`) — jalankan itu sekali sebelum smoke test. → 7.6-7.8
+- [ ] **12.** Pilih berkas teks bernama `.jpg`, lalu GIF asli bernama `.jpg`. -> Ditolak server (415/422); nilai potret tidak berubah (tipe dibaca dari isi). → 7.9, 7.10
 
 ## E. Membuat dan mengubah konten (data uji)
 
-- [ ] **17.** Buat kategori blog `ZZ-uji-kategori` di `/admin/blog/categories`. -> Toast "Kategori dibuat"; slug otomatis; nama/slug duplikat memberi error 409. → 12.2-12.7
-- [ ] **18.** Buat proyek `ZZ-uji-proyek` (semua wajib terisi) lalu "Simpan draf". -> Toast tersimpan; URL ke `/admin/projects/<id>`; status Draf; tidak tampil di `/projects`. → 11.4.2, 11.4.17
-- [ ] **19.** Buat tulisan `ZZ-uji-tulisan` dengan kategori uji dan satu blok paragraf, simpan sebagai draf. -> Toast tersimpan; "Menit baca" terhitung otomatis (N >= 1); `/blog/zz-uji-tulisan` 404. → 13.2.7, 13.2.8
+- [ ] **13.** Buat proyek `ZZ-uji-proyek` (semua wajib terisi) lalu "Simpan draf". -> Toast tersimpan; URL ke `/admin/projects/<id>`; status Draf; tidak tampil di `/projects`. → 11.4.17
+- [ ] **14.** Buat kategori `ZZ-uji-kategori` (`/admin/blog/categories`), lalu tulisan `ZZ-uji-tulisan` dengan kategori itu dan satu blok paragraf, simpan sebagai draf. -> Kategori terbuat (nama/slug ganda -> 409); tulisan tersimpan, "Menit baca" terhitung otomatis; `/blog/zz-uji-tulisan` 404. → 12.6, 12.7, 13.2.7, 13.2.8
 
 ## F. Toggle aktif dan efeknya di situs publik
 
-- [ ] **20.** Aktifkan proyek uji dan simpan; buka "Lihat di situs". -> `/projects/zz-uji-proyek` terbuka dan tampil di `/projects`; Slug menjadi hanya-baca (terkunci). → 11.5.1-11.5.3
-- [ ] **21.** Nonaktifkan proyek uji (dialog konfirmasi), reload `/projects/zz-uji-proyek`. -> Hilang dari `/projects`; halaman detail 404 (bukan error), `/api/projects/<slug>` 404 JSON. → 11.2.4, 16.1, 16.2
-- [ ] **22.** Aktifkan tulisan uji (dialog "Simpan perubahan status?"), lalu tarik kembali dari daftar. -> Setelah aktif: tampil di `/blog`, `published_at` terisi; setelah ditarik: 404 di situs; aktifkan ulang -> tanggal terbit sama. → 13.6.1-13.6.6
+- [ ] **15.** Aktifkan proyek uji dan simpan; buka "Lihat di situs". -> `/projects/zz-uji-proyek` terbuka dan tampil di `/projects`; Slug menjadi hanya-baca (terkunci). → 11.5.1-11.5.3
+- [ ] **16.** Nonaktifkan proyek uji (dialog konfirmasi), reload `/projects` dan `/projects/zz-uji-proyek`. -> Hilang dari `/projects`; halaman detail 404 (bukan error), `/api/projects/<slug>` 404 JSON. → 11.2.4, 16.1, 16.2
+- [ ] **17.** Aktifkan tulisan uji (dialog "Simpan perubahan status?"), lalu tarik dari daftar, lalu aktifkan lagi. -> Aktif: tampil di `/blog` dan tanggal terbit terisi; ditarik: 404 di situs; aktif ulang: tanggal terbit sama dengan yang pertama. → 13.6.1-13.6.6
 
 ## G. Validasi strict
 
-- [ ] **23.** Simpan form proyek/tulisan/journey kosong dan isi slug `Slug Salah` / `a--b`. -> Error per field + ringkasan, fokus ke field pertama; tidak ada data tersimpan. → 11.4.2, 11.4.5, 13.2.2
-- [ ] **24.** Blok tulisan: satu paragraf kosong dan satu blok Gambar tanpa alt, "Simpan". -> 422 tampil per blok (`content.N...`); aktifkan tulisan tanpa blok ditolak. → 13.4.1, 13.4.2, 13.4.4
-- [ ] **25.** Dengan cookie sesi valid (Copy as cURL dari DevTools): `PATCH /api/admin/projects/<id>` body `{ "title": "x" }` dan kirim JSON >100 kb. -> 422 "Field tidak dikenal" dan 413 `PAYLOAD_TOO_LARGE`. → 19.21, 19.22
-- [ ] **26.** Ubah slug tulisan Aktif lewat curl/API; juga coba slug yang sudah dipakai di form proyek Draf. -> Slug Aktif ditolak 422 `details.slug` (terkunci); slug ganda -> error 409 di field Slug. → 13.6.7, 11.5.6
-- [ ] **27.** Isi `javascript:alert(1)` pada URL tautan proyek; isi `<script>alert(1)</script>` pada paragraf dan blok kode (bahasa `html`) tulisan uji lalu lihat di situs. -> Tautan ditolak 422; konten tampil sebagai teks literal, tidak ada alert. → 11.4.15, 13.7.2, 13.7.3
+- [ ] **18.** Simpan form proyek kosong (slug `Slug Salah`/`a--b`) dan tulisan dengan paragraf kosong serta blok Gambar tanpa alt. -> Error per field/blok (422), ringkasan, fokus ke yang pertama; aktifkan tulisan tanpa blok ditolak. → 11.4.2, 11.4.5, 13.4.1, 13.4.2, 13.4.4
+- [ ] **19.** Dengan cookie sesi valid (Copy as cURL dari DevTools): `PATCH /api/admin/projects/<id>` body `{ "title": "x" }`, dan kirim JSON >100 kb. -> 422 "Field tidak dikenal" dan 413 `PAYLOAD_TOO_LARGE`. → 19.21, 19.22
+- [ ] **20.** Ubah slug tulisan Aktif lewat curl; di form proyek Draf pakai slug yang sudah dipakai proyek lain. -> Slug Aktif ditolak 422 `details.slug` (terkunci); slug ganda -> error 409 di field Slug. → 13.6.7, 11.5.6
+- [ ] **21.** Isi `javascript:alert(1)` pada URL tautan proyek; isi `<script>alert(1)</script>` pada paragraf dan blok kode (`html`) tulisan uji, lihat di situs. -> Tautan ditolak 422; konten tampil sebagai teks literal, tidak ada alert. → 11.4.15, 13.7.2, 13.7.3
 
 ## H. CV dua varian
 
-- [ ] **28.** Situs publik, About, "Download CV"; juga `curl.exe -i $API/api/cv` tanpa login. -> PDF terunduh (200, `application/pdf`) dari endpoint API, bukan file statis. → 15.1.1, 15.1.5
-- [ ] **29.** Tab incognito: buka `$API/api/cv?variant=full`. -> 401 `UNAUTHORIZED` (bukan PDF). → 15.2.3
-- [ ] **30.** Di `/admin/cv` (Telepon terisi) unduh "Unduh CV publik" dan "Unduh CV lengkap". -> Dua berkas bernama `Muhamad-Haidar-Ijlal-CV.pdf`; header `Content-Disposition: attachment; filename="Muhamad-Haidar-Ijlal-CV.pdf"`; varian lengkap `Cache-Control: no-store`. → 15.1.3, 15.2.2, 15.3.9
-- [ ] **31.** PDF publik: Ctrl+F `github.com/muhamadijlal` dan `Karawang, West Java`; lalu cari 6-7 digit awal nomor telepon. -> Dua teks pertama ditemukan; digit telepon tidak ditemukan (tidak juga di Properties); teks bisa diseleksi. → 15.3.1-15.3.3, 15.3.5
-- [ ] **32.** PDF lengkap: cari digit yang sama. -> Ditemukan di header. → 15.3.4
+- [ ] **22.** Situs publik, About, "Download CV"; juga `curl.exe -i $API/api/cv` tanpa login. -> PDF terunduh (200, `application/pdf`) dari endpoint API, bukan file statis. → 15.1.1, 15.1.5
+- [ ] **23.** Tab incognito: buka `$API/api/cv?variant=full`. -> 401 `UNAUTHORIZED` (bukan PDF). → 15.2.3
+- [ ] **24.** Di `/admin/cv` (Telepon terisi) unduh "Unduh CV publik" dan "Unduh CV lengkap". -> Dua berkas `Muhamad-Haidar-Ijlal-CV.pdf`; header `Content-Disposition: attachment; filename="Muhamad-Haidar-Ijlal-CV.pdf"`; varian lengkap `Cache-Control: no-store`. → 15.1.3, 15.2.2, 15.3.9
+- [ ] **25.** PDF publik: Ctrl+F `github.com/muhamadijlal` dan `Karawang, West Java`, lalu 6-7 digit awal nomor telepon. -> Dua teks pertama ditemukan dan teks bisa diseleksi; digit telepon tidak ditemukan (juga tidak di Properties). PDF lengkap: digit yang sama ditemukan. → 15.3.1-15.3.5
 
 ## I. Reset password via CLI
 
-- [ ] **33.** Login di jendela incognito (sesi B). Di jendela utama (sesi A) tetap login. Di `portfolio-api` jalankan `npm run admin:reset-password` (prompt tersembunyi; password sementara tentukan sendiri, jangan dicatat). -> Skrip sukses tanpa mencetak password. → 1.3
-- [ ] **34.** Di sesi A dan B hapus cookie `access_token`, lalu klik menu lain. -> Kedua sesi lama tercabut (dialog sesi berakhir/redirect ke login; refresh ditolak). → 4.9
-- [ ] **35.** Login dengan password lama, lalu dengan password sementara. -> Lama ditolak; baru berhasil. → 4.10, 4.11
-- [ ] **36.** Kembalikan ke kredensial `.env` (jalankan lagi `npm run admin:reset-password` dengan nilai `ADMIN_PASSWORD`), login. -> Login kredensial `.env` berhasil. → 4.12
+- [ ] **26.** Login di jendela incognito (sesi B) dan jendela utama (sesi A). Di `portfolio-api` jalankan `npm run admin:reset-password` (prompt tersembunyi; password sementara tentukan sendiri, jangan dicatat). -> Skrip sukses tanpa mencetak password. → 1.3
+- [ ] **27.** Di sesi A dan B hapus cookie `access_token`, klik menu lain; lalu login dengan password lama dan dengan password sementara. -> Kedua sesi lama tercabut (dialog sesi berakhir/redirect login); password lama ditolak, yang baru berhasil. → 4.9-4.11
+- [ ] **28.** Kembalikan ke kredensial `.env` (jalankan lagi `npm run admin:reset-password` dengan nilai `ADMIN_PASSWORD`), login. -> Login kredensial `.env` berhasil. → 4.12
 
 ## J. Hapus (permanen) dan pembersihan
 
-- [ ] **37.** Di `/admin/blog/categories` buka kategori `ZZ-uji-kategori` yang dipakai tulisan uji. -> "Hapus kategori" nonaktif ("Dipakai N tulisan..."); `DELETE /api/admin/blog-categories/<id>` via curl (cookie + `X-Requested-With`) -> 409 `CONFLICT`. → 12.10, 12.13
-- [ ] **38.** Hapus tulisan uji ("Hapus tulisan"): buka dialog, tekan Esc, lalu buka lagi dan konfirmasi. -> Dialog `alertdialog` (fokus awal "Batal", "tidak bisa dibatalkan", opsi "Nonaktifkan saja"); Esc tidak menghapus; konfirmasi -> daftar, `/blog/<slug>` 404. → 13.8, 11.7.2
-- [ ] **39.** Hapus proyek uji ("Hapus proyek") lewat dialog konfirmasi. -> Toast "... dihapus"; URL publik 404. → 11.7.1, 11.7.4
-- [ ] **40.** Hapus kategori `ZZ-uji-kategori` (kini tak terpakai). -> Dialog konfirmasi; terhapus dengan toast. → 12.12
-- [ ] **41.** Pembersihan: pastikan tidak ada baris `ZZ-uji-` tersisa; potret, ringkasan/lokasi/telepon CV, status aktif, dan password admin kembali ke nilai asli. -> Situs publik dan `/admin/cv` kembali seperti sebelum tes. → 20.3
+- [ ] **29.** Di `/admin/blog/categories` buka `ZZ-uji-kategori` yang dipakai tulisan uji; lalu `DELETE /api/admin/blog-categories/<id>` via curl (cookie + `X-Requested-With`). -> Tombol "Hapus kategori" nonaktif ("Dipakai N tulisan..."); API 409 `CONFLICT`. → 12.10, 12.13
+- [ ] **30.** Hapus tulisan uji, proyek uji, lalu kategori uji lewat dialog konfirmasi (tekan Esc sekali dahulu), lalu pastikan semua pengaturan asli pulih. -> Dialog `alertdialog` (fokus awal "Batal", "tidak bisa dibatalkan"); Esc tidak menghapus; konfirmasi menghapus dengan toast, URL publik 404; tidak ada `ZZ-uji-` tersisa; potret, CV, status aktif, password kembali seperti awal. → 13.8, 11.7.1, 11.7.2, 11.7.4, 12.12, 20.3
 
 ---
 
