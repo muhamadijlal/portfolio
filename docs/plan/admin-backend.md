@@ -1,6 +1,6 @@
 # Rencana: Backend & Admin Panel Portfolio
 
-Status: **DRAF rev. 9 — PM-2 disetujui (Q55); DB-3c, FE-9 berjalan. (rev. 8: — BE-0, DB-0, UX-4, DB-1, DB-2 selesai (migration diterapkan ke `portfolio_dev`, terverifikasi: 10 tabel, 7 enum, 16 CHECK, FK cascade/restrict). Berjalan: DB-3a, DB-3b, BE-1, UX-1.**
+Status: **rev. 10 — SEMUA TASK LOKAL SELESAI; PM-3 disetujui, PDF lama dihapus; BE-11/TW-2 ditunda (Q41); BE-12/FE-11 (Could) tidak dikerjakan; UX-3 tidak diperlukan.** (sebelumnya: DRAF rev. 9 — PM-2 disetujui (Q55); DB-3c, FE-9 berjalan. (rev. 8: — BE-0, DB-0, UX-4, DB-1, DB-2 selesai (migration diterapkan ke `portfolio_dev`, terverifikasi: 10 tabel, 7 enum, 16 CHECK, FK cascade/restrict). Berjalan: DB-3a, DB-3b, BE-1, UX-1.**
 Dibuat oleh: project-manager · Diperbarui: 2026-11-29
 Alur kerja: project-manager → database-engineer → backend-developer → uiux-designer → frontend-developer → technical-writer (sesuai `CLAUDE.agents.md`).
 
@@ -182,6 +182,8 @@ Tidak ada template yang sudah jadi. `public/cv/Muhamad-Haidar-Ijlal-CV.pdf` (2 h
 | Q56 | (2026-11-29) **Q41 ditunda** sampai pemilik siap deploy; BE-11 tidak menahan penyelesaian lokal. `cv_location` = **"Karawang, West Java"**. **K-1:** teks tautan GitHub di CV = `github.com/muhamadijlal` (tampilan tanpa skema), link ke URL lengkap. **PM-3:** jawaban pemilik masih berbentuk "[Disetujui / Kalibrasi: …]" (belum dipilih) → `public/cv/*.pdf` TIDAK dihapus; FE-8 jalan tanpa langkah itu. `start-agents.bat` ditambahkan ke `.gitignore` portfolio-v2. |
 
 | Q57 | (2026-11-29) Usulan `CLAUDE.md` (TW-3) disetujui semua, dengan syarat: `GET /api/cv?variant=full` tanpa login → 401 (bukan fallback ke varian publik; sudah demikian di BE-10b dan diuji) dan hapus permanen wajib didahului dialog konfirmasi (sudah: semua penghapusan admin lewat `DeleteDialog`). Dikonfirmasi: telepon hanya di Pengaturan CV dan CV lengkap; Q31, Q38, Q45, hapus tanpa undo, reorder tanpa seret, peringatan `db:seed:cv`. Tidak dikonfirmasi eksplisit: alt wajib blok gambar (A17) — tidak dimasukkan ke `CLAUDE.md`. **PM-3 masih berbentuk "[Disetujui / Kalibrasi: ...]" → PDF lama TIDAK dihapus.** |
+
+| Q58 | (2026-11-29) **A17 disetujui:** blok `image` — `alt` wajib, `caption` opsional (sudah ditegakkan backend dan editor; kini tercatat di `CLAUDE.md`). **PM-3 disetujui** (hasil PDF baru + data); `public/cv/Muhamad-Haidar-Ijlal-CV.pdf` dihapus (`git rm`, pulih dari riwayat git) dan FE-8 tuntas. **UX-3 tidak diperlukan** (state/aksesibilitas sudah dicakup UX-1/UX-2 dan implementasi). `docs/smoke-test.md` (20–30 butir paling berisiko) dibuat. |
 
 **Aturan upload** (semua upload gambar): `POST /api/admin/uploads` (multer); tipe dari magic bytes (`file-type`); hanya jpg/png/webp; maks 5 MB; proses ulang ke WebP dengan `sharp` (EXIF dibuang); nama UUID.
 
