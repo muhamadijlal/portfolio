@@ -650,3 +650,20 @@ Hasil seed (dua kali jalan, tanpa duplikasi): users 1, site_settings 1, social_l
 9. Tautan unduh CV = navigasi GET. Dashboard tanpa analitik. Draf dipratinjau di admin.
 10. Admin tidak memakai `reveal`/`word-reveal`; transisi mati di reduced-motion.
 Pertanyaan UX-1: telepon hanya di Pengaturan CV; hapus tanpa undo (undo = perubahan skema) — asumsi dipakai, koreksi bila perlu.
+
+### BE-1 (2026-11-29) — selesai, 20 tes lulus, Prisma terhubung ke `portfolio_dev`
+1. Client Prisma 7 = file `.ts` yang diimpor langsung; `engines.node` dinaikkan ke `>=22.18` (Node 20 tidak jalan). Setelah clone: `npm run prisma:generate`.
+2. Tes memakai `node:test` + `fetch` bawaan (tanpa supertest); skrip `test` = `node --test` tanpa argumen (glob tak jalan di Windows).
+3. Body limit default 100kb (`BODY_LIMIT`); BE-4 (artikel) dan upload (BE-6) mungkin butuh limit sendiri.
+4. Format error: `{success:false, error:{code,message,details?}}`; 413 `PAYLOAD_TOO_LARGE`, 400 `INVALID_JSON`, 500 tanpa bocor pesan internal.
+5. CSRF (Q38): `X-Requested-With` wajib + `Origin`/`Referer` = `FRONTEND_URL` untuk metode pengubah data; middleware siap dipasang BE-2.
+6. CORS: header `Content-Type`, `X-Requested-With`; metode GET/POST/PUT/PATCH/DELETE/OPTIONS. `JWT_*` divalidasi di BE-2 (secret lokal sekarang placeholder pendek → minta panjang minimal).
+
+### UX-2 (2026-11-29) — `docs/design/admin-forms.md` (keputusan lengkap di bagian 13 dokumen)
+1. Tanpa autosave (UnsavedGuard, dialog sesi, Ctrl+S); hapus hanya di form, bukan di baris daftar; undo lokal hanya untuk blok editor dan item daftar.
+2. Editor blok = formulir daftar blok (7 tipe, tambah di akhir/sela, Naik/Turun, hapus + Urungkan lokal, pratinjau memakai `PostContent`); tanpa seret-dan-lepas, toolbar teks kaya, konversi tipe. About `**tebal**` = textarea + tombol Tebal (Ctrl+B) + pratinjau.
+3. Periode = select bulan + input tahun; pendidikan tahun saja (bulan otomatis Jan/Des). `projects.gallery[]` tidak dikelola di UI v1. Penggantian/hapus upload tidak membersihkan berkas lama.
+4. Pemeriksa isi sensitif (regex) hanya memperingatkan. Tombol "CV lengkap" nonaktif bila telepon kosong.
+5. Komponen admin di `features/admin/` (lazy-load); 8 ikon baru; `CodeLangSelect` = `<select>` dengan allowlist (default Q37: text, bash, js, jsx, json, http, nginx, sql, yaml, html, css; final ditentukan backend).
+6. Tautan sosial baru dibatasi ke key ber-ikon (linkedin, github, email); sosial lain mengubah tampilan publik → perlu persetujuan pemilik.
+**Catatan untuk tim:** `Button` perlu `disabled`/`aria-busy` + ukuran `sm` (FE); `PostContent` belum mengenal `h3`/`image` (FE-6); BE perlu mengekspos batas + allowlist bahasa dan error 422 berjalur `content.<i>.<field>` (BE-4b); BE-5 butuh reorder batch per kelompok untuk lensa CV.
