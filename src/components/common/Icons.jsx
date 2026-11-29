@@ -46,3 +46,13 @@ export function MonitorIcon({ size = 16 }) {
 }
 
 export const SOCIAL_ICONS = { linkedin: LinkedinIcon, github: GithubIcon, email: MailIcon };
+
+export function ChevronUpIcon({ size = 16 }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" {...base}><path d="m6 15 6-6 6 6" /></svg>);
+}
+export function ChevronDownIcon({ size = 16 }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" {...base}><path d="m6 9 6 6 6-6" /></svg>);
+}
+export function TrashIcon({ size = 16 }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" {...base}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>);
+}

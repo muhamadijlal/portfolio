@@ -7,3 +7,4 @@ export { DashboardOverview } from "./components/DashboardOverview";
 export { AdminPageHeader } from "./components/AdminPageHeader";
 export { ComingSoon, AdminNotFound } from "./components/AdminMessage";
 export { PLACEHOLDER_PAGES } from "./constants.js";
+export { SiteSettingsForm } from "./components/SiteSettingsForm";

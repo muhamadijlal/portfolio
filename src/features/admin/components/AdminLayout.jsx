@@ -6,6 +6,7 @@ import { ADMIN_ROUTES } from "../constants.js";
 import { Dialog } from "./Dialog";
 import { SessionDialog } from "./SessionDialog";
 import { SidebarNav } from "./SidebarNav";
+import { ToastHost } from "./ToastHost";
 
 /**
  * Kerangka admin (UX-2 3): sidebar tetap di >= lg, drawer di layar kecil. Terpisah dari AppShell publik
@@ -85,6 +86,7 @@ export function AdminLayout() {
       </Dialog>
 
       <SessionDialog />
+      <ToastHost />
     </div>
   );
 }

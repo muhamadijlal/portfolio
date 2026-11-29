@@ -705,3 +705,35 @@ Bundle: chunk utama 432,70 → 437,12 kB (gzip 140,97 → 142,48; +4,4 kB dari A
 5. `VITE_API_URL` (default dev `http://localhost:4000`); `.env.example` frontend ditambahkan (`!.env.example` di `.gitignore`). `Button` mendapat `size="sm"` + `disabled`/`aria-busy`; `Icons` +3 ikon. Tampilan publik tidak berubah.
 6. Belum diuji: klik/visual di browser dan login nyata (tanpa alat browser) — diuji lewat fetch tiruan + curl; perlu dicoba sekali oleh pemilik. Teks UI Indonesia (login, dialog sesi, ganti password) = usulan wording.
 7. CORP `/uploads`: sudah `cross-origin` (BE-6), jadi catatan FE-2 tidak perlu tindakan. Tidak ada script lint di `package.json` (eslint tidak terpasang).
+
+### BE-4 + BE-4b + BE-4c (2026-11-29) — selesai, 135 tes lulus; endpoint di `../portfolio-api/docs/api.md` bagian "Admin: CRUD konten situs"
+Endpoint `/api/admin/{projects,tech-stack,journey,principles,blog-categories,blog-posts,social-links}` (GET/POST/GET:id/PUT/DELETE), `/site-settings` (GET/PATCH), `GET /meta` (batas, allowlist bahasa, kunci logo, enum untuk form FE).
+1. PUT = penggantian penuh (field opsional yang tak dikirim kembali ke null/default; `isActive` wajib); PATCH hanya site settings. POST default `isActive=false` (tautan sosial true).
+2. Slug terkunci berdasarkan status TERSIMPAN (`is_active=true` → 422 `details.slug`); slug ganda 409. `published_at` diisi server pada update yang sama saat pertama aktif (juga bila dibuat langsung aktif), tak pernah dikosongkan; tulisan aktif wajib ≥1 blok; `readingMinutes` dihitung server (Q36).
+3. Blok: union `p,h2,h3,list,code,quote,image`, error berjalur `content.<i>.<field>`; maks 100 blok dan 80.000 karakter total (muat `BODY_LIMIT` 100kb); `code` tidak di-trim; konten mock lolos tanpa transform (diuji). Allowlist bahasa final = default Q37 (text,bash,js,jsx,json,http,nginx,sql,yaml,html,css).
+4. Journey periode "YYYY-MM"; pendidikan YYYY-01 / YYYY-12. Baris CV-saja didukung (`showInSite:false`, `logo:null`) dan tidak tampil di publik (diuji).
+5. Kategori: nama & slug unik (409), hapus yang dipakai 409, respons ada `postCount`. Sosial: key hanya linkedin/github/email, unik, tak bisa diubah; href `mailto:` untuk email, `http(s)` untuk lainnya; urutan = urutan dibuat sampai BE-5.
+6. Respons admin: `id` angka (publik string), tanpa paginasi, draf dan baris CV-saja ikut tampil; baris baru di urutan terakhir; filter lensa/status di klien. `portrait`/`portraitLight` tak bisa dikosongkan; karakter kontrol (NUL) ditolak; `aboutText` wajib `**` berpasangan. Phone/`cv_*` ditolak di site-settings (milik BE-8).
+7. Batas panjang field (mis. `summary` 400, `overview` 1500, `aboutText` 2000, `heroBio` 400) = usulan dari panjang data mock; sesuaikan bila perlu.
+
+### BE-10a (2026-11-29) — template selesai, 13 tes lulus (`templates/cv/`, `docs/cv-template.md`); kalibrasi visual menunggu data yang disetujui
+1. Template = fungsi murni `renderCvHtml(cvData, {fontBaseUrl})` + `style.css` (tanpa mesin templating); semua teks di-escape; tanpa skrip/CDN/`<link>`/`@import`; Carlito Regular/Bold/Italic (TTF, OFL) di `templates/cv/fonts/`, tanpa fallback font sistem.
+2. Melempar error bila field wajib kosong atau `variant` tak valid. Telepon hanya dirender bila `variant==="full"` (varian publik mengabaikan kunci `phone`). Tautan GitHub aktif hanya untuk `https:`; teks tetap "GitHub" (K-1 menunggu pemilik).
+3. `break-inside: avoid` untuk semua bullet/butir proyek dan grup Skill (lebih ketat dari UX-4 bagian 7; longgarkan bila data asli menuntut).
+4. Fixture data palsu ("Jane Sample Doe", telepon `+00 000 0000 0000`).
+5. Verifikasi visual: Chrome headless pada fixture publik → 1 halaman A4, Carlito terpakai. **Belum:** kalibrasi pemenggalan baris terhadap PDF lama, perbandingan berdampingan, pemotongan multi-halaman, ekstraksi teks ATS, pemuatan font via Puppeteer `setContent` (BE-10b: tulis HTML ke berkas sementara di `templates/cv/` lalu `goto file://`, atau request interception).
+
+### BE-5 (2026-11-29) — selesai, 166 tes lulus; endpoint di `../portfolio-api/docs/api.md` "Urut-ulang & toggle (BE-5)"
+1. Reorder `PUT /api/admin/<entitas>/order` (projects, tech-stack, journey, principles, social-links), payload `{lens, ids[]}`; lensa `site`/`cv` (CV wajib `cvSection` untuk proyek / `cvGroup` untuk tech stack); satu `$transaction`; himpunan id harus sama persis dengan baris pada lensa/kelompok (aktif + draf): duplikat/id asing → 422 `ids.<i>`, himpunan kurang → 409 (daftar usang); 1–500 id.
+2. Toggle `PATCH /api/admin/<entitas>/:id` (projects: isActive/isFeatured/showInCv; tech-stack & journey: isActive/showInCv; principles/social-links/blog-posts: isActive); aturan BE-4 ditiru dari CHECK DB pada baris tersimpan (bukan schema PUT penuh); blog aktif butuh ≥1 blok; `published_at` otomatis.
+3. Blog tanpa reorder (urut `published_at`); kategori tanpa reorder/toggle. Tes memakai route palsu dengan `scope` agar data seed tak berubah (opsi `scope`/`onUpdate` hanya untuk tes); sosial dites sampai validasi saja.
+
+### FE-3 (2026-11-29) — halaman `/admin/site` selesai, `npm run build` sukses tanpa peringatan baru
+Bundle: chunk `AdminApp` 24,47 → 52,24 kB (gzip 7,74 → 15,07); chunk utama 437,12 → 437,76 kB (+0,64 kB: modul `Icons` dipakai bersama, tiga ikon baru ikut); CSS 54,13 → 56,07 kB.
+1. Empat seksi (Identitas, Bio hero, About, Tautan sosial), tiap seksi tombol Simpan sendiri; satu `UnsavedGuard` untuk halaman (react-router hanya mengizinkan satu blocker), dirty digabung dari seksi. Ctrl/Cmd+S menyimpan seksi tempat fokus berada. PATCH hanya mengirim field yang berubah (blast radius kecil bila data lama tak lolos aturan baru).
+2. Batas panjang (hitung karakter, validasi klien) dibaca dari `GET /api/admin/meta`, bukan konstanta salinan. Error 422 per field (`roles.N` dipetakan ke baris peran), ringkasan error, fokus ke field pertama yang salah.
+3. `Toast` + live region satu untuk seluruh admin (`services/notifier.js` + `ToastHost`, dipasang di `AdminLayout`); toast sukses berisi tautan "Lihat di situs". Pengumuman Naik/Turun lewat `notifier.announce`.
+4. Komponen baru: `TextAreaField`, `OrderedTextList`, `BoldTextField` (tombol Tebal + Ctrl/Cmd+B + pratinjau statis + peringatan `**` ganjil), `SwitchToggle`, `SettingsSection`, `SensitiveNotice` (+ `lib/sensitiveText.js`, pemeriksa lunak: IP, host internal, kredensial, mirip telepon; hanya peringatan). Ikon `ChevronUp/Down`, `Trash` ditambah.
+5. Tautan sosial: key hanya yang punya ikon (linkedin/github/email) dan belum dipakai; PUT tidak mengirim `key`; menonaktifkan tautan yang tampil meminta konfirmasi; hapus = dialog, langsung ke server. **Belum ada Naik/Turun** untuk tautan: API belum punya urut-ulang (BE-5); tambahkan setelah BE-5.
+6. Potret tidak dikerjakan (milik FE-7/Media). Tanpa `phone`/`cv_*`.
+7. Belum diuji: klik/visual di browser dan simpan nyata (tanpa alat browser dan tanpa login); diuji lewat fetch tiruan (bentuk request, error 422, cache meta), logika murni, dan render SSR komponen. Perlu dicoba sekali oleh pemilik.

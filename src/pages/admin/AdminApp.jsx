@@ -3,6 +3,7 @@ import { AdminLayout, AdminNotFound, ComingSoon, GuestOnly, PLACEHOLDER_PAGES, R
 import LoginPage from "./LoginPage";
 import DashboardPage from "./DashboardPage";
 import ChangePasswordPage from "./ChangePasswordPage";
+import SitePage from "./SitePage";
 
 /**
  * Seluruh /admin/* (di-lazy-load dari router). Hanya menyusun rute: login di luar layout admin, sisanya di
@@ -20,6 +21,7 @@ export default function AdminApp() {
           <Route element={<AdminLayout />}>
             <Route index element={<DashboardPage />} />
             <Route path="account/password" element={<ChangePasswordPage />} />
+            <Route path="site" element={<SitePage />} />
             {PLACEHOLDER_PAGES.map((p) => (
               <Route key={p.path} path={p.path} element={<ComingSoon title={p.title} />} />
             ))}

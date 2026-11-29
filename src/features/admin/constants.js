@@ -58,6 +58,9 @@ export const NAV_GROUPS = [
   },
 ];
 
+/** Tautan "Lihat di situs" pada toast setelah simpan (halaman publik, tab baru). */
+export const VIEW_SITE_LINK = { href: "/", label: "Lihat di situs" };
+
 /** Halaman entitas yang belum dikerjakan (placeholder "segera"): path route -> judul. */
 export const PLACEHOLDER_PAGES = [
   { path: "projects/*", title: "Proyek" },
@@ -65,7 +68,6 @@ export const PLACEHOLDER_PAGES = [
   { path: "tech-stack/*", title: "Tech stack" },
   { path: "journey/*", title: "Perjalanan" },
   { path: "principles/*", title: "Prinsip kerja" },
-  { path: "site/*", title: "Pengaturan situs" },
   { path: "media/*", title: "Media" },
   { path: "cv/*", title: "Pengaturan CV" },
 ];
