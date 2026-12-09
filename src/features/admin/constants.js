@@ -21,15 +21,15 @@ export const ADMIN_ROUTES = {
 export const NAV_GROUPS = [
   {
     label: null,
-    items: [{ to: ADMIN_ROUTES.ROOT, label: "Dashboard", match: (p) => p === ADMIN_ROUTES.ROOT }],
+    items: [{ to: ADMIN_ROUTES.ROOT, label: "Dashboard", icon: "dashboard", match: (p) => p === ADMIN_ROUTES.ROOT }],
   },
   {
     label: "Konten situs",
     items: [
-      { to: ADMIN_ROUTES.PROJECTS, label: "Proyek", match: (p) => p.startsWith(ADMIN_ROUTES.PROJECTS) },
+      { to: ADMIN_ROUTES.PROJECTS, label: "Proyek", icon: "projects", match: (p) => p.startsWith(ADMIN_ROUTES.PROJECTS) },
       {
         to: ADMIN_ROUTES.BLOG,
-        label: "Blog",
+        label: "Blog", icon: "blog",
         match: (p) => p.startsWith(ADMIN_ROUTES.BLOG),
         children: [
           {
@@ -40,21 +40,21 @@ export const NAV_GROUPS = [
           { to: ADMIN_ROUTES.BLOG_CATEGORIES, label: "Kategori", match: (p) => p.startsWith(ADMIN_ROUTES.BLOG_CATEGORIES) },
         ],
       },
-      { to: ADMIN_ROUTES.TECH_STACK, label: "Tech stack", match: (p) => p.startsWith(ADMIN_ROUTES.TECH_STACK) },
-      { to: ADMIN_ROUTES.JOURNEY, label: "Perjalanan", match: (p) => p.startsWith(ADMIN_ROUTES.JOURNEY) },
-      { to: ADMIN_ROUTES.PRINCIPLES, label: "Prinsip kerja", match: (p) => p.startsWith(ADMIN_ROUTES.PRINCIPLES) },
+      { to: ADMIN_ROUTES.TECH_STACK, label: "Tech stack", icon: "techStack", match: (p) => p.startsWith(ADMIN_ROUTES.TECH_STACK) },
+      { to: ADMIN_ROUTES.JOURNEY, label: "Perjalanan", icon: "journey", match: (p) => p.startsWith(ADMIN_ROUTES.JOURNEY) },
+      { to: ADMIN_ROUTES.PRINCIPLES, label: "Prinsip kerja", icon: "principles", match: (p) => p.startsWith(ADMIN_ROUTES.PRINCIPLES) },
     ],
   },
   {
     label: "Profil",
     items: [
-      { to: ADMIN_ROUTES.SITE, label: "Pengaturan situs", match: (p) => p.startsWith(ADMIN_ROUTES.SITE) },
-      { to: ADMIN_ROUTES.MEDIA, label: "Media", match: (p) => p.startsWith(ADMIN_ROUTES.MEDIA) },
+      { to: ADMIN_ROUTES.SITE, label: "Pengaturan situs", icon: "site", match: (p) => p.startsWith(ADMIN_ROUTES.SITE) },
+      { to: ADMIN_ROUTES.MEDIA, label: "Media", icon: "media", match: (p) => p.startsWith(ADMIN_ROUTES.MEDIA) },
     ],
   },
   {
     label: "CV",
-    items: [{ to: ADMIN_ROUTES.CV, label: "Pengaturan CV", match: (p) => p.startsWith(ADMIN_ROUTES.CV) }],
+    items: [{ to: ADMIN_ROUTES.CV, label: "Pengaturan CV", icon: "cv", match: (p) => p.startsWith(ADMIN_ROUTES.CV) }],
   },
 ];
 

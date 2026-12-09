@@ -25,14 +25,14 @@ export default function ProjectsPage() {
   return (
     <main>
       <PageHeader
-        label="Projects"
-        title="All work"
-        description="Web apps, dashboards, and personal projects I have built and am building."
+        label="Proyek"
+        title="Semua karya"
+        description="Aplikasi web, dashboard, dan proyek pribadi yang sudah dan sedang saya bangun."
       />
       <Container className="flex flex-col gap-12 pb-28 md:pb-40">
-        <DataState isLoading={isLoading} error={error} isEmpty={projects.length === 0} onRetry={reload} emptyText="No projects yet.">
+        <DataState isLoading={isLoading} error={error} isEmpty={projects.length === 0} onRetry={reload} emptyText="Belum ada proyek.">
           <div className="animate-fade-up [animation-delay:.7s]">
-            <FilterChips label="Project type" items={filters} activeId={typeId} onSelect={setTypeId} />
+            <FilterChips label="Jenis proyek" items={filters} activeId={typeId} onSelect={setTypeId} />
           </div>
           <div className="grid gap-x-6 gap-y-14 md:grid-cols-2">
             {visible.map((project, i) => (

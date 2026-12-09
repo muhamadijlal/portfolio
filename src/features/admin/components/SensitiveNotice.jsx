@@ -5,5 +5,5 @@ import { findSensitive } from "../lib/sensitiveText.js";
 export function SensitiveNotice({ text }) {
   const kinds = findSensitive(text);
   if (kinds.length === 0) return null;
-  return <InlineNotice>Teks ini tampak memuat {kinds.join(", ")}. Periksa sebelum menyimpan.</InlineNotice>;
+  return <InlineNotice tone="warning">Teks ini tampak memuat {kinds.join(", ")}. Periksa sebelum menyimpan.</InlineNotice>;
 }

@@ -5,16 +5,19 @@ import { useAsyncData } from "@/hooks/useAsyncData";
 import { getJourney } from "@/services/contentService";
 
 /** Riwayat pekerjaan & pendidikan dalam satu daftar. */
+/** Label jenis entri untuk tampilan (nilai `kind` dari API tetap Work/Education/Certification). */
+const KIND_LABEL = { Work: "Pekerjaan", Education: "Pendidikan", Certification: "Sertifikasi" };
+
 export function Journey() {
   const { data: items, isLoading, error, reload } = useAsyncData(getJourney, []);
 
   return (
     <Container as="section" id="journey" className="grid scroll-mt-20 gap-10 pb-28 md:grid-cols-[1fr_2fr] md:pb-40">
       <div className="flex flex-col gap-4">
-        <SectionLabel className="reveal">Journey</SectionLabel>
-        <h2 className="reveal text-[clamp(36px,4vw,60px)] leading-none font-medium tracking-[-0.05em]">Experience &amp; Education</h2>
+        <SectionLabel className="reveal">Perjalanan</SectionLabel>
+        <h2 className="reveal text-[clamp(36px,4vw,60px)] leading-none font-medium tracking-[-0.05em]">Pengalaman &amp; Pendidikan</h2>
       </div>
-      <DataState isLoading={isLoading} error={error} isEmpty={items.length === 0} onRetry={reload} emptyText="No entries yet.">
+      <DataState isLoading={isLoading} error={error} isEmpty={items.length === 0} onRetry={reload} emptyText="Belum ada entri.">
         <ul className="flex flex-col border-t border-line">
           {items.map((item) => (
             <li
@@ -28,7 +31,7 @@ export function Journey() {
               </span>
               <span className="inline-flex items-center gap-2 text-xs text-muted">
                 {item.isCurrent && <span className="size-1.5 animate-pulse-dot rounded-full bg-live" />}
-                {item.kind}
+                {KIND_LABEL[item.kind] ?? item.kind}
               </span>
             </li>
           ))}

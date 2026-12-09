@@ -85,7 +85,7 @@ export function PrincipleEditor({ item, limits, panelId, onSaved, onClose, onDel
     try {
       const result = await updateItem("principles", item.id, { title: item.title, body: item.body, isActive: false });
       onDeactivated(result);
-      notifier.toast("Dinonaktifkan (jadi draf)", { link: VIEW_SITE_LINK });
+      notifier.info("Dinonaktifkan (jadi draf)", { link: VIEW_SITE_LINK });
       return null;
     } catch (err) {
       return toFormErrors(err).general;

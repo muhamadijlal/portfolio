@@ -11,7 +11,7 @@ export function HeroSection() {
   if (!settings) {
     return (
       <section className="mx-auto grid min-h-[100svh] max-w-[1440px] place-items-center px-5 md:px-10">
-        {error && !isLoading && <ErrorState onRetry={reload} message="Couldn't load the site. Try again." />}
+        {error && !isLoading && <ErrorState onRetry={reload} message="Gagal memuat situs. Coba lagi." />}
       </section>
     );
   }
@@ -31,7 +31,7 @@ export function HeroSection() {
             <ImageFrame
               key={photo.label}
               src={photo.src}
-              alt={`Portrait of ${settings.FULL_NAME}`}
+              alt={`Potret ${settings.FULL_NAME}`}
               tone="mono"
               label={photo.label}
               zoomOnHover={false}
@@ -50,7 +50,7 @@ export function HeroSection() {
           ))}
         </ul>
         <div className="flex animate-fade-up flex-col items-end gap-2 [animation-delay:.7s]">
-          <span className="text-[13px] text-soft">Social media</span>
+          <span className="text-[13px] text-soft">Media sosial</span>
           <div className="flex gap-1.5">
             {settings.SOCIALS.map((social) => {
               const Icon = SOCIAL_ICONS[social.id];

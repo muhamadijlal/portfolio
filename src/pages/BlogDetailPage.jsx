@@ -17,8 +17,8 @@ export default function BlogDetailPage() {
   if (error) {
     return (
       <Container as="main" className="flex min-h-screen flex-col items-start gap-8 pt-32">
-        <BackLink to={ROUTES.BLOG}>All posts</BackLink>
-        <ErrorState onRetry={reload} message="Couldn't load this post. Try again." />
+        <BackLink to={ROUTES.BLOG}>Semua tulisan</BackLink>
+        <ErrorState onRetry={reload} message="Gagal memuat tulisan ini. Coba lagi." />
       </Container>
     );
   }
@@ -44,11 +44,11 @@ export default function BlogDetailPage() {
         <Container as="section" className="flex flex-col gap-12 border-t border-line pt-20 pb-28 md:pb-40">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div className="flex flex-col gap-4">
-              <SectionLabel>Keep reading</SectionLabel>
-              <h2 className="text-[clamp(32px,3.6vw,52px)] leading-none font-medium tracking-[-0.05em]">More posts</h2>
+              <SectionLabel>Lanjut membaca</SectionLabel>
+              <h2 className="text-[clamp(32px,3.6vw,52px)] leading-none font-medium tracking-[-0.05em]">Tulisan lainnya</h2>
             </div>
             <Button to={ROUTES.BLOG} variant="outline">
-              All posts <ArrowRightIcon size={14} />
+              Semua tulisan <ArrowRightIcon size={14} />
             </Button>
           </div>
           <div className="grid gap-10 md:grid-cols-3 md:gap-6">

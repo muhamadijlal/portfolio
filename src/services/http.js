@@ -19,7 +19,7 @@ export async function getJson(path) {
   try {
     res = await fetch(`${API_ORIGIN}${path}`, { headers: { Accept: "application/json" } });
   } catch {
-    throw new HttpError(0, "Network error");
+    throw new HttpError(0, "Kesalahan jaringan");
   }
   let json = null;
   try {
@@ -28,7 +28,7 @@ export async function getJson(path) {
     /* badan kosong atau bukan JSON */
   }
   if (!res.ok || !json || json.success !== true) {
-    throw new HttpError(res.status, json?.error?.message ?? `Request failed (${res.status})`);
+    throw new HttpError(res.status, json?.error?.message ?? `Permintaan gagal (${res.status})`);
   }
   return json.data;
 }

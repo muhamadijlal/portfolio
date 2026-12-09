@@ -11,11 +11,11 @@ export function HowIWork() {
   return (
     <Container as="section" id="how-i-work" className="flex scroll-mt-20 flex-col gap-12 pb-28 md:pb-40">
       <div className="grid items-end gap-4 md:grid-cols-[1fr_2fr]">
-        <SectionLabel className="reveal">How I work</SectionLabel>
-        <h2 className="reveal text-[clamp(36px,4vw,60px)] leading-none font-medium tracking-[-0.05em]">Principles I build by</h2>
+        <SectionLabel className="reveal">Cara kerja saya</SectionLabel>
+        <h2 className="reveal text-[clamp(36px,4vw,60px)] leading-none font-medium tracking-[-0.05em]">Prinsip yang saya pegang</h2>
       </div>
 
-      <DataState isLoading={isLoading} error={error} isEmpty={principles.length === 0} onRetry={reload} emptyText="No principles yet.">
+      <DataState isLoading={isLoading} error={error} isEmpty={principles.length === 0} onRetry={reload} emptyText="Belum ada prinsip.">
         <ol className="reveal grid gap-px border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
           {principles.map((item) => (
             <li

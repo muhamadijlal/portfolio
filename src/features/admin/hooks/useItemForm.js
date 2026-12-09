@@ -91,6 +91,7 @@ export function useItemForm({ entity, item, initial, fromItem, toBody, validate,
       }
       setErrors(mapped);
       setGeneral(sectionError ?? message);
+      notifier.error("Gagal menyimpan. Periksa isian yang ditandai.");
       focusFirst(mapped);
     } finally {
       busyRef.current = false;
@@ -136,7 +137,7 @@ export function useItemForm({ entity, item, initial, fromItem, toBody, validate,
       setSavedItem(result);
       setSaved((s) => ({ ...s, isActive: false }));
       setValues((v) => ({ ...v, isActive: false }));
-      notifier.toast("Dinonaktifkan (jadi draf)", { link: VIEW_SITE_LINK });
+      notifier.info("Dinonaktifkan (jadi draf)", { link: VIEW_SITE_LINK });
       return null;
     } catch (err) {
       return toFormErrors(err).general;

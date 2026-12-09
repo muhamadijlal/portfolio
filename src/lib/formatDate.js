@@ -1,4 +1,4 @@
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
 /**
  * "YYYY-MM-DD" / "YYYY-MM" → "12 Jan 2026" / "Jan 2026". Nilai lain (mis. placeholder) dikembalikan apa adanya.

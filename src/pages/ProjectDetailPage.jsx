@@ -15,8 +15,8 @@ export default function ProjectDetailPage() {
   if (error) {
     return (
       <Container as="main" className="flex min-h-screen flex-col items-start gap-8 pt-32">
-        <BackLink to={ROUTES.PROJECTS}>All projects</BackLink>
-        <ErrorState onRetry={reload} message="Couldn't load this project. Try again." />
+        <BackLink to={ROUTES.PROJECTS}>Semua proyek</BackLink>
+        <ErrorState onRetry={reload} message="Gagal memuat proyek ini. Coba lagi." />
       </Container>
     );
   }

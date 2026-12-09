@@ -15,6 +15,22 @@
   --color-dim: #5c5c59;
   --color-live: #4ade80;
 
+  /* Aksen dan status: dipakai panel admin (nilai terang/gelap ditimpa di [data-admin]). */
+  --color-accent: #7c8cff;
+  --color-accent-hover: #95a2ff;
+  --color-on-accent: #0b0d1a;
+  --color-success: #4ade80;
+  --color-info: #60a5fa;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+
+  --animate-pop: pop 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+  --animate-slide-in-left: slide-in-left 0.26s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade-quick: fade 0.2s ease both;
+  --animate-toast-in: toast-in 0.34s cubic-bezier(0.2, 0.9, 0.3, 1.25) both;
+  --animate-toast-out: toast-out 0.2s ease-in both;
+  --animate-shrink: shrink linear both;
+
   --animate-rise: rise 1.1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-fade-up: fade-up 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-fade: fade 1.2s ease both;
@@ -24,6 +40,26 @@
   --animate-spin-slow: spin 22s linear infinite;
   --animate-pulse-dot: pulse-dot 2s infinite;
 
+  @keyframes pop {
+    from { opacity: 0; transform: scale(0.92) translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes slide-in-left {
+    from { transform: translateX(-100%); }
+    to { transform: none; }
+  }
+  @keyframes toast-in {
+    from { opacity: 0; transform: translateX(24px) scale(0.94); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes toast-out {
+    from { opacity: 1; transform: none; }
+    to { opacity: 0; transform: translateX(24px) scale(0.96); }
+  }
+  @keyframes shrink {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+  }
   @keyframes rise {
     from { transform: translateY(105%); }
     to { transform: none; }
@@ -56,6 +92,7 @@
 
 /* Varian dark: untuk utility yang hanya berlaku di dark mode, mis. dark:shadow-... */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
 
 /* Light mode: menimpa token warna di @theme. Semua utility (bg-bg, text-ink, dst.) ikut berubah. */
 :root[data-theme="light"] {
@@ -69,6 +106,52 @@
   --color-muted: #6b6a66;
   --color-dim: #a19f98;
   --color-live: #16a34a;
+}
+
+/*
+ * Palet panel admin: biru-slate beraksen indigo, bukan hitam-putih murni. Hanya berlaku di dalam [data-admin];
+ * situs publik tetap memakai token monokrom di atas. Kontras teks (ink/soft/muted) dijaga >= 4.5:1 di kartu dan latar.
+ */
+[data-admin] {
+  --color-bg: #0e1118;
+  --color-card: #151a25;
+  --color-raised: #1e2535;
+  --color-line: #232b3b;
+  --color-line-strong: #333e54;
+  --color-ink: #eef1f8;
+  --color-soft: #c6cddc;
+  --color-muted: #919bb0;
+  --color-dim: #647089;
+  --color-accent: #7c8cff;
+  --color-accent-hover: #96a3ff;
+  --color-on-accent: #0b0d1a;
+  --color-success: #4ade80;
+  --color-info: #60a5fa;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+}
+:root[data-theme="light"] [data-admin] {
+  --color-bg: #f2f5fb;
+  --color-card: #ffffff;
+  --color-raised: #e6ebf6;
+  --color-line: #dce2ef;
+  --color-line-strong: #c2cbdf;
+  --color-ink: #131929;
+  --color-soft: #343c52;
+  --color-muted: #5a647c;
+  --color-dim: #8b94aa;
+  --color-accent: #4f46e5;
+  --color-accent-hover: #4338ca;
+  --color-on-accent: #ffffff;
+  --color-success: #15803d;
+  --color-info: #1d4ed8;
+  --color-warning: #b45309;
+  --color-danger: #b91c1c;
+}
+
+/* Sudut admin: kotak rounded-md, tidak ada pil/bulat. Menimpa rounded-full/xl/2xl bawaan komponen bersama (Button, ThemeToggle, dst.). */
+[data-admin] :is(.rounded-full, .rounded-lg, .rounded-xl, .rounded-2xl, .rounded-3xl) {
+  border-radius: var(--radius-md);
 }
 
 @layer base {
@@ -204,12 +287,12 @@
  */
 [data-admin] :is(input:not([type="checkbox"], [type="radio"]), textarea, select, [contenteditable]:not([contenteditable="false"])):focus-visible {
   outline: none;
-  border-color: var(--color-ink);
-  box-shadow: 0 0 0 1px var(--color-ink);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 1px var(--color-accent);
 }
 [data-admin] :is(button, a[href], summary, [role="button"], [role="radio"], [tabindex]:not([tabindex="-1"]), input[type="checkbox"], input[type="radio"]):focus-visible,
 [data-admin] [class*="has-focus-visible"]:has(:focus-visible) {
-  outline: 1px solid var(--color-ink);
+  outline: 1px solid var(--color-accent);
   outline-offset: 2px;
 }
 @media (forced-colors: active) {

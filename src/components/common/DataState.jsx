@@ -2,13 +2,13 @@ import { Button } from "@/components/common/Button";
 import { cn } from "@/lib/utils";
 
 /** Pesan gagal-muat dengan tombol Retry. Tanpa data cadangan: API mati = pesan ini, bukan layar kosong. */
-export function ErrorState({ onRetry, message = "Couldn't load this section. Try again.", className }) {
+export function ErrorState({ onRetry, message = "Gagal memuat bagian ini. Coba lagi.", className }) {
   return (
     <div role="alert" className={cn("flex flex-col items-start gap-4 border border-dashed border-line-strong p-6 text-sm text-muted", className)}>
       <p>{message}</p>
       {onRetry && (
         <Button size="sm" variant="outline" onClick={onRetry}>
-          Retry
+          Coba lagi
         </Button>
       )}
     </div>
@@ -16,7 +16,7 @@ export function ErrorState({ onRetry, message = "Couldn't load this section. Try
 }
 
 /** Data memang kosong (bukan error). */
-export function EmptyState({ children = "Nothing here yet.", className }) {
+export function EmptyState({ children = "Belum ada isi.", className }) {
   return <p className={cn("border border-dashed border-line p-6 text-sm text-muted", className)}>{children}</p>;
 }
 

@@ -10,7 +10,7 @@ export function PostCard({ post }) {
     <Link to={toPost(post.slug)} className="group flex flex-col gap-4">
       <ImageFrame src={post.coverImage} tone={post.tone} className="aspect-[4/3] w-full rounded-sm" />
       <span className="flex items-center justify-between text-xs text-muted">
-        <span>{post.category} · {post.readingMinutes} min read</span>
+        <span>{post.category} · {post.readingMinutes} menit baca</span>
         <span className="font-mono">{formatDate(post.publishedAt)}</span>
       </span>
       <span className="flex items-start justify-between gap-4">

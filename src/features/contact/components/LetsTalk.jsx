@@ -5,7 +5,7 @@ import { ImageFrame } from "@/components/common/ImageFrame";
 import { ArrowRightIcon } from "@/components/common/Icons";
 
 /*
- * Tumpukan gambar kecil yang melayang di samping tautan "Let's talk".
+ * Tumpukan gambar kecil yang melayang di samping tautan "Ayo ngobrol".
  * Tiap item:
  * - src    : file gambar di /public (kalau belum ada → tampil gradient sesuai `tone`)
  * - pos    : posisi di dalam kotak (Tailwind left-[..] top-[..], persen dari kotak 420×360)
@@ -29,16 +29,16 @@ export function LetsTalk() {
     <Container as="section" id="contact" className="grid scroll-mt-20 items-center gap-10 pb-28 md:grid-cols-2 md:pb-40">
       <div className="flex flex-col gap-6 md:justify-self-end">
         <a href={email ? `mailto:${email}` : undefined} className="group reveal flex flex-col gap-4">
-          <span className="text-[11px] tracking-[0.14em] text-muted uppercase">Have a project?</span>
+          <span className="text-[11px] tracking-[0.14em] text-muted uppercase">Punya proyek?</span>
           <span className="flex items-center gap-4 text-[clamp(48px,6vw,96px)] leading-none font-medium tracking-[-0.05em]">
-            Let's talk
+            Ayo ngobrol
             <span className="transition-transform duration-500 group-hover:translate-x-3">
               <ArrowRightIcon size={56} />
             </span>
           </span>
           <span className="text-sm text-muted transition-colors group-hover:text-ink">{email}</span>
         </a>
-        {error && <ErrorState onRetry={reload} message="Couldn't load contact details. Try again." />}
+        {error && <ErrorState onRetry={reload} message="Gagal memuat kontak. Coba lagi." />}
       </div>
 
       <div aria-hidden="true" className="relative mx-auto h-[360px] w-full max-w-[420px]">

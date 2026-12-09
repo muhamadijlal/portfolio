@@ -53,7 +53,7 @@ export function LoginForm() {
   return (
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
       {reason === "password-changed" && (
-        <InlineNotice role="status">Password diganti. Masuk lagi dengan password baru.</InlineNotice>
+        <InlineNotice role="status" tone="success">Password diganti. Masuk lagi dengan password baru.</InlineNotice>
       )}
       {general && <InlineNotice role="alert" tone="error">{general}</InlineNotice>}
       <FormErrorSummary errors={errors} labels={LABELS} />

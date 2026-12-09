@@ -7,9 +7,9 @@ import { ROUTES } from "@/constants/routes";
  * - `match`   : awalan URL — menu aktif saat berada di halaman ini (mis. /projects/slug).
  */
 export const MAIN_NAV = [
-  { label: "Home", to: ROUTES.HOME },
-  { label: "About", to: `${ROUTES.HOME}#about`, section: "about" },
-  { label: "Projects", to: ROUTES.PROJECTS, section: "projects", match: ROUTES.PROJECTS },
+  { label: "Beranda", to: ROUTES.HOME },
+  { label: "Tentang", to: `${ROUTES.HOME}#about`, section: "about" },
+  { label: "Proyek", to: ROUTES.PROJECTS, section: "projects", match: ROUTES.PROJECTS },
   { label: "Blog", to: ROUTES.BLOG, section: "blog", match: ROUTES.BLOG },
 ];
 
@@ -18,18 +18,18 @@ export const SPY_SECTIONS = MAIN_NAV.map((item) => item.section).filter(Boolean)
 
 export const FOOTER_NAV = [
   {
-    title: "Navigation",
+    title: "Navigasi",
     links: [
-      { label: "Home", to: ROUTES.HOME },
-      { label: "About", to: `${ROUTES.HOME}#about` },
-      { label: "Experience", to: `${ROUTES.HOME}#journey` },
-      { label: "How I work", to: `${ROUTES.HOME}#how-i-work` },
+      { label: "Beranda", to: ROUTES.HOME },
+      { label: "Tentang", to: `${ROUTES.HOME}#about` },
+      { label: "Pengalaman", to: `${ROUTES.HOME}#journey` },
+      { label: "Cara kerja saya", to: `${ROUTES.HOME}#how-i-work` },
     ],
   },
   {
-    title: "Work",
+    title: "Karya",
     links: [
-      { label: "All projects", to: ROUTES.PROJECTS },
+      { label: "Semua proyek", to: ROUTES.PROJECTS },
       { label: "Blog", to: ROUTES.BLOG },
             ],
   },

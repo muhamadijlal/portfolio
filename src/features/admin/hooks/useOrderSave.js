@@ -37,6 +37,7 @@ export function useOrderSave({ entity, reorder, buildPayloads, refresh }) {
         const { fields, general } = toFormErrors(err);
         setError(Object.values(fields).join(" ") || general);
       }
+      notifier.error("Urutan gagal disimpan.");
     } finally {
       setSaving(false);
     }

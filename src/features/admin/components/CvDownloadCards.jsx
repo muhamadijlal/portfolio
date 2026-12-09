@@ -21,7 +21,7 @@ export function CvDownloadStatus({ state, id }) {
         {status === "done" && "CV diunduh. Periksa berkas PDF-nya."}
       </p>
       {status === "done" && pages > 2 && (
-        <InlineNotice role="alert">CV lebih dari 2 halaman ({pages} halaman). Kurangi butir di daftar proyek atau perjalanan yang tampil di CV.</InlineNotice>
+        <InlineNotice role="alert" tone="warning">CV lebih dari 2 halaman ({pages} halaman). Kurangi butir di daftar proyek atau perjalanan yang tampil di CV.</InlineNotice>
       )}
       {status === "error" && (
         <InlineNotice role="alert" tone="error">

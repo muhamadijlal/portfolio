@@ -12,8 +12,8 @@ function parts(value) {
 export function formatPeriod({ kind, startDate, endDate }) {
   const start = parts(startDate);
   const end = endDate ? parts(endDate) : null;
-  if (kind === "Education") return `${start.year} – ${end ? end.year : "Present"}`;
-  return `${start.month}/${start.year} — ${end ? `${end.month}/${end.year}` : "Present"}`;
+  if (kind === "Education") return `${start.year} – ${end ? end.year : "Sekarang"}`;
+  return `${start.month}/${start.year} — ${end ? `${end.month}/${end.year}` : "Sekarang"}`;
 }
 
 /** Judul tampilan: pendidikan dengan GPA -> "Jurusan · GPA 3.70". */

@@ -3,6 +3,8 @@ import { cn } from "@/lib/utils";
 
 const VARIANTS = {
   light: "bg-ink text-bg hover:bg-soft",
+  /** Tombol utama admin (aksen). */
+  primary: "bg-accent text-on-accent hover:bg-accent-hover",
   outline: "border border-line-strong text-ink hover:border-ink",
   ghost: "text-ink hover:text-soft",
 };

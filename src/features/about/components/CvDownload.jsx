@@ -8,15 +8,15 @@ const fetchPublicCv = () => fetchCv({ variant: "public" });
 function messageFor(error) {
   switch (error?.status) {
     case 429:
-      return `Too many requests. Please try again${error.retryAfter ? ` in ${error.retryAfter} seconds` : " in a few minutes"}.`;
+      return `Terlalu banyak permintaan. Silakan coba lagi${error.retryAfter ? ` dalam ${error.retryAfter} detik` : " beberapa menit lagi"}.`;
     case 503:
-      return "The CV service is busy right now. Please try again in a few seconds.";
+      return "Layanan CV sedang sibuk. Silakan coba lagi dalam beberapa detik.";
     case 409:
-      return "My CV isn't available yet. Please check back soon.";
+      return "CV saya belum tersedia. Silakan cek lagi nanti.";
     case 0:
-      return "Couldn't reach the server. Please check your connection and try again.";
+      return "Tidak dapat terhubung ke server. Periksa koneksi Anda lalu coba lagi.";
     default:
-      return "Couldn't prepare the CV right now. Please try again in a moment.";
+      return "CV belum bisa disiapkan saat ini. Silakan coba lagi sebentar lagi.";
   }
 }
 
@@ -42,10 +42,10 @@ export function CvDownload() {
           start();
         }}
       >
-        {loading ? "Preparing CV…" : "Download CV ↓"}
+        {loading ? "Menyiapkan CV…" : "Unduh CV ↓"}
       </Button>
       <p role={status === "error" ? "alert" : "status"} className="min-h-5 text-sm text-muted">
-        {loading && "Preparing your CV… this may take a few seconds."}
+        {loading && "Menyiapkan CV Anda… ini bisa memakan waktu beberapa detik."}
         {status === "error" && messageFor(error)}
       </p>
     </div>

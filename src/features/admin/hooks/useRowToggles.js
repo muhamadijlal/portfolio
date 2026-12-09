@@ -30,11 +30,12 @@ export function useRowToggles({ entity, replaceItem, nameOf }) {
             ? patch.isFeatured ? "ditandai unggulan" : "tidak lagi unggulan"
             : patch.showInCv ? "dimasukkan ke CV" : "dikeluarkan dari CV";
       notifier.announce(`${nameOf(row)} ${label}`);
-      if ("isActive" in patch) notifier.toast(`${nameOf(row)} ${label}`, { link: VIEW_SITE_LINK });
+      if ("isActive" in patch) notifier[patch.isActive ? "success" : "info"](`${nameOf(row)} ${label}`, { link: VIEW_SITE_LINK });
     } catch (err) {
       const { fields, general } = toFormErrors(err);
       const text = Object.values(fields).join(" ") || general;
       setErrors((e) => ({ ...e, [row.id]: text }));
+      notifier.error(`${nameOf(row)}: perubahan gagal disimpan.`);
     } finally {
       inFlight.current.delete(row.id);
       setBusy((b) => ({ ...b, [row.id]: false }));

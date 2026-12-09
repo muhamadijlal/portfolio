@@ -35,9 +35,9 @@ export function Dialog({ open, onClose, dismissible = true, labelledBy, describe
         if (dismissible && e.target === ref.current) onClose?.();
       }}
       className={cn(
-        "bg-card text-ink border-line-strong backdrop:bg-black/60 border p-0",
-        variant === "center" && "m-auto w-[min(92vw,28rem)] rounded-2xl",
-        variant === "drawer" && "m-0 h-dvh max-h-dvh w-[min(86vw,20rem)] max-w-none rounded-none border-y-0 border-l-0",
+        "bg-card text-ink border-line-strong backdrop:bg-black/60 backdrop:backdrop-blur-[2px] backdrop:animate-fade-quick border p-0",
+        variant === "center" && "animate-pop m-auto w-[min(92vw,28rem)] rounded-md shadow-2xl",
+        variant === "drawer" && "animate-slide-in-left m-0 h-dvh max-h-dvh w-[min(86vw,20rem)] max-w-none rounded-none border-y-0 border-l-0",
         className,
       )}
     >

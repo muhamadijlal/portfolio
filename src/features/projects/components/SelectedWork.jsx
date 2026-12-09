@@ -17,18 +17,18 @@ export function SelectedWork() {
   return (
     <Container as="section" id="projects" className="flex scroll-mt-20 flex-col gap-14 pb-28 md:pb-40">
       <div className="grid items-end gap-6 md:grid-cols-[1fr_2fr_auto]">
-        <SectionLabel className="reveal">Projects</SectionLabel>
+        <SectionLabel className="reveal">Proyek</SectionLabel>
         <h2 className="reveal text-[clamp(44px,5.5vw,84px)] leading-[0.95] font-medium tracking-[-0.05em]">
-          Selected
+          Karya
           <br />
-          Work
+          Pilihan
         </h2>
         <Button to={ROUTES.PROJECTS} variant="outline" className="reveal self-start md:self-end">
-          All projects <ArrowRightIcon size={14} />
+          Semua proyek <ArrowRightIcon size={14} />
         </Button>
       </div>
 
-      <DataState isLoading={isLoading} error={error} isEmpty={projects.length === 0} onRetry={reload} emptyText="No projects yet.">
+      <DataState isLoading={isLoading} error={error} isEmpty={projects.length === 0} onRetry={reload} emptyText="Belum ada proyek.">
         <div className="flex flex-col gap-14 md:gap-20">
           {rows.map((pair, rowIndex) => {
             const smallFirst = rowIndex % 2 === 0;

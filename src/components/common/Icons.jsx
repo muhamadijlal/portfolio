@@ -53,6 +53,18 @@ export function ChevronUpIcon({ size = 16 }) {
 export function ChevronDownIcon({ size = 16 }) {
   return (<svg width={size} height={size} viewBox="0 0 24 24" {...base}><path d="m6 9 6 6 6-6" /></svg>);
 }
+export function InfoIcon({ size = 16 }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" {...base}><circle cx="12" cy="12" r="9" /><path d="M12 11v5M12 8v.01" /></svg>);
+}
+export function CheckCircleIcon({ size = 16 }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" {...base}><circle cx="12" cy="12" r="9" /><path d="m8.5 12.5 2.5 2.5 4.5-5" /></svg>);
+}
+export function XCircleIcon({ size = 16 }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" {...base}><circle cx="12" cy="12" r="9" /><path d="m9 9 6 6M15 9l-6 6" /></svg>);
+}
+export function ChevronRightIcon({ size = 16 }) {
+  return (<svg width={size} height={size} viewBox="0 0 24 24" {...base}><path d="m9 6 6 6-6 6" /></svg>);
+}
 export function TrashIcon({ size = 16 }) {
   return (<svg width={size} height={size} viewBox="0 0 24 24" {...base}><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" /></svg>);
 }

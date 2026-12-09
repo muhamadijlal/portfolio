@@ -11,7 +11,7 @@ export function NextProject({ project }) {
   return (
     <Link to={toProject(project.slug)} className="group block border-t border-line">
       <Container className="flex flex-col gap-6 py-20 md:py-32">
-        <SectionLabel>Next project</SectionLabel>
+        <SectionLabel>Proyek berikutnya</SectionLabel>
         <div className="flex items-end justify-between gap-6">
           <span className="flex flex-col gap-3">
             <span className="text-[clamp(44px,8vw,128px)] leading-[0.9] font-medium tracking-[-0.06em] text-dim transition-colors duration-500 group-hover:text-ink">

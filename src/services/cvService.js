@@ -39,7 +39,7 @@ export async function fetchCv({ variant = "public" } = {}) {
       credentials: variant === "full" ? "include" : "omit",
     });
   } catch {
-    throw new CvDownloadError(0, "NETWORK_ERROR", "Network error");
+    throw new CvDownloadError(0, "NETWORK_ERROR", "Kesalahan jaringan");
   }
 
   if (!res.ok) {
@@ -50,7 +50,7 @@ export async function fetchCv({ variant = "public" } = {}) {
       /* bukan JSON */
     }
     const retryAfter = Number(res.headers.get("Retry-After"));
-    throw new CvDownloadError(res.status, json?.error?.code ?? "HTTP_ERROR", json?.error?.message ?? `Request failed (${res.status})`, {
+    throw new CvDownloadError(res.status, json?.error?.code ?? "HTTP_ERROR", json?.error?.message ?? `Permintaan gagal (${res.status})`, {
       details: json?.error?.details ?? null,
       retryAfter: Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : null,
     });

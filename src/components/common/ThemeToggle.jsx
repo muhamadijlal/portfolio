@@ -3,9 +3,9 @@ import { MonitorIcon, MoonIcon, SunIcon } from "@/components/common/Icons";
 import { cn } from "@/lib/utils";
 
 const OPTIONS = [
-  { value: "light", label: "Light mode", Icon: SunIcon },
-  { value: "dark", label: "Dark mode", Icon: MoonIcon },
-  { value: "system", label: "System theme", Icon: MonitorIcon },
+  { value: "light", label: "Mode terang", Icon: SunIcon },
+  { value: "dark", label: "Mode gelap", Icon: MoonIcon },
+  { value: "system", label: "Tema sistem", Icon: MonitorIcon },
 ];
 
 /** Pilihan tema: light / dark / system. */
@@ -13,7 +13,7 @@ export function ThemeToggle({ className }) {
   const { preference, setPreference } = useTheme();
 
   return (
-    <div role="radiogroup" aria-label="Theme" className={cn("flex items-center gap-0.5 rounded-full border border-line-strong p-0.5", className)}>
+    <div role="radiogroup" aria-label="Tema" className={cn("flex items-center gap-0.5 rounded-full border border-line-strong p-0.5", className)}>
       {OPTIONS.map(({ value, label, Icon }) => {
         const isActive = preference === value;
         return (

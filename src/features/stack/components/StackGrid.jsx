@@ -10,8 +10,8 @@ export function StackGrid() {
 
   return (
     <Container as="section" className="flex flex-col items-center gap-8 pb-28 md:pb-40">
-      <SectionLabel className="reveal">Tech I work with</SectionLabel>
-      <DataState isLoading={isLoading} error={error} isEmpty={stack.length === 0} onRetry={reload} emptyText="No tech listed yet." className="w-full">
+      <SectionLabel className="reveal">Teknologi yang saya pakai</SectionLabel>
+      <DataState isLoading={isLoading} error={error} isEmpty={stack.length === 0} onRetry={reload} emptyText="Belum ada teknologi." className="w-full">
         <ul className="reveal grid w-full grid-cols-2 border-t border-l border-line sm:grid-cols-3 md:grid-cols-5">
           {stack.map(({ name, logo }) => (
             <li

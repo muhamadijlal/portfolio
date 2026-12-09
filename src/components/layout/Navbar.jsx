@@ -40,7 +40,7 @@ export function Navbar() {
           {settings && <sup className="text-[10px]">®</sup>}
         </Link>
 
-        <nav aria-label="Main" className="hidden items-center gap-7 text-[13px] md:flex">
+        <nav aria-label="Menu utama" className="hidden items-center gap-7 text-[13px] md:flex">
           {MAIN_NAV.map((item) => {
             const active = isActive(item);
             return (
@@ -60,7 +60,7 @@ export function Navbar() {
           <ThemeToggle className="hidden md:flex" />
           {settings?.EMAIL && (
             <Button href={`mailto:${settings.EMAIL}`} className="px-4 py-2 text-[13px]">
-              Contact
+              Kontak
               <span className="size-1.5 animate-pulse-dot rounded-full bg-live" />
             </Button>
           )}
@@ -68,7 +68,7 @@ export function Navbar() {
             type="button"
             onClick={() => setIsOpen((open) => !open)}
             className="grid size-10 place-items-center rounded-full border border-line-strong md:hidden"
-            aria-label={isOpen ? "Close menu" : "Open menu"}
+            aria-label={isOpen ? "Tutup menu" : "Buka menu"}
             aria-expanded={isOpen}
           >
             {isOpen ? <CloseIcon /> : <MenuIcon />}
@@ -77,7 +77,7 @@ export function Navbar() {
       </div>
 
       {isOpen && (
-        <nav aria-label="Mobile menu" className="flex animate-fade-up flex-col gap-1 border-t border-line px-5 pt-4 pb-8 md:hidden">
+        <nav aria-label="Menu seluler" className="flex animate-fade-up flex-col gap-1 border-t border-line px-5 pt-4 pb-8 md:hidden">
           {MAIN_NAV.map((item) => (
             <Link
               key={item.label}

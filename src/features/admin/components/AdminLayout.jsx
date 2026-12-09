@@ -1,15 +1,24 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, Outlet, useLocation } from "react-router-dom";
-import { AdminButton } from "./AdminButton";
-import { CloseIcon, MenuIcon } from "@/components/common/Icons";
-import { ADMIN_ROUTES } from "../constants.js";
+import { Outlet, useLocation } from "react-router-dom";
+import { CloseIcon } from "@/components/common/Icons";
+import { AdminNavbar } from "./AdminNavbar";
 import { Dialog } from "./Dialog";
 import { SessionDialog } from "./SessionDialog";
 import { SidebarNav } from "./SidebarNav";
 import { ToastHost } from "./ToastHost";
 
+const COLLAPSE_KEY = "admin.sidebar.collapsed";
+
+function readCollapsed() {
+  try {
+    return localStorage.getItem(COLLAPSE_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
 /**
- * Kerangka admin (UX-2 3): sidebar tetap di >= lg, drawer di layar kecil. Terpisah dari AppShell publik
+ * Kerangka admin (UX-2 3): sidebar tetap di >= lg (bisa dilipat jadi mode ikon, preferensi disimpan di browser), drawer di layar kecil. Terpisah dari AppShell publik
  * (tanpa Navbar/Footer situs). Setelah pindah rute fokus dipindah ke h1 halaman (UX-1 9).
  */
 export function AdminLayout() {
@@ -17,6 +26,16 @@ export function AdminLayout() {
   const mainRef = useRef(null);
   const firstRender = useRef(true);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [collapsed, setCollapsed] = useState(readCollapsed);
+
+  function setCollapsedPersist(next) {
+    setCollapsed(next);
+    try {
+      localStorage.setItem(COLLAPSE_KEY, next ? "1" : "0");
+    } catch {
+      /* penyimpanan diblokir: preferensi hanya berlaku di sesi ini */
+    }
+  }
 
   useEffect(() => {
     setDrawerOpen(false);
@@ -36,33 +55,24 @@ export function AdminLayout() {
   }, []);
 
   return (
-    <div data-admin className="min-h-dvh bg-bg text-ink lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+    <div
+      data-admin
+      style={{ "--sidebar-w": collapsed ? "68px" : "248px" }}
+      className="min-h-dvh bg-bg text-ink lg:grid lg:grid-cols-[var(--sidebar-w)_minmax(0,1fr)] lg:transition-[grid-template-columns] lg:duration-200"
+    >
       <a
         href="#admin-main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-bg"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-bg"
       >
         Lewati ke konten
       </a>
 
-      <aside className="bg-card border-line sticky top-0 hidden h-dvh border-r lg:block">
-        <SidebarNav />
+      <aside id="admin-sidebar" className="bg-card border-line sticky top-0 hidden h-dvh min-w-0 overflow-hidden border-r lg:block">
+        <SidebarNav collapsed={collapsed} onToggleCollapse={() => setCollapsedPersist(!collapsed)} onExpand={() => setCollapsedPersist(false)} />
       </aside>
 
       <div className="min-w-0">
-        <div className="bg-bg border-line sticky top-0 z-30 flex items-center justify-between border-b px-4 py-2 lg:hidden">
-          <button
-            type="button"
-            aria-label="Buka menu"
-            aria-expanded={drawerOpen}
-            aria-controls="admin-drawer"
-            onClick={() => setDrawerOpen(true)}
-            className="grid size-11 place-items-center rounded-full border border-line-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-          >
-            <MenuIcon />
-          </button>
-          <Link to={ADMIN_ROUTES.ROOT} className="text-[15px] font-medium">Admin</Link>
-          <AdminButton href="/" target="_blank" rel="noreferrer" variant="outline">Lihat situs</AdminButton>
-        </div>
+        <AdminNavbar drawerOpen={drawerOpen} onOpenMenu={() => setDrawerOpen(true)} />
 
         <main id="admin-main" ref={mainRef} tabIndex={-1} className="mx-auto w-full max-w-5xl px-4 py-8 focus:outline-none lg:px-8 lg:py-10">
           <Outlet />

@@ -25,7 +25,7 @@ export function Footer() {
             </div>
           ))}
           <div className="flex flex-col gap-3 text-sm">
-            <span className="text-[11px] tracking-[0.14em] text-muted uppercase">Social</span>
+            <span className="text-[11px] tracking-[0.14em] text-muted uppercase">Sosial</span>
             {settings?.SOCIALS.map((social) => (
               <a key={social.id} href={social.href} className="text-soft transition-colors hover:text-ink" {...(social.href.startsWith("http") ? { target: "_blank", rel: "noreferrer" } : {})}>
                 {social.label}
@@ -41,7 +41,7 @@ export function Footer() {
         <div className="flex flex-wrap justify-between gap-4 border-t border-line pt-6 text-xs text-muted">
           <span>© {new Date().getFullYear()} {settings?.FULL_NAME}</span>
           <span>{settings?.LOCATION}</span>
-          <a href="#top" className="hover:text-ink">Back to top ↑</a>
+          <a href="#top" className="hover:text-ink">Kembali ke atas ↑</a>
         </div>
       </div>
     </footer>

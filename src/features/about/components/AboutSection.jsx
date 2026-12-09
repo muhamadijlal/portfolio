@@ -45,9 +45,9 @@ export function AboutSection() {
 
   return (
     <Container as="section" id="about" className="grid scroll-mt-20 gap-8 py-28 md:grid-cols-[1fr_1.4fr] md:py-40">
-      <SectionLabel className="reveal">About me</SectionLabel>
+      <SectionLabel className="reveal">Tentang saya</SectionLabel>
       <div className="flex flex-col gap-10">
-        <DataState isLoading={isLoading} error={error} isEmpty={!text} onRetry={reload} emptyText="Nothing here yet.">
+        <DataState isLoading={isLoading} error={error} isEmpty={!text} onRetry={reload} emptyText="Belum ada isi.">
           <p aria-label={plainText} className="text-[clamp(26px,3vw,44px)] leading-[1.2] tracking-[-0.03em]">
             {words.map(({ word, isBold }, i) => (
               <span key={`${word}-${i}`}>
